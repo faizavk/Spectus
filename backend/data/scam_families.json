@@ -1,0 +1,361 @@
+[
+  {
+    "family": "digital_arrest_scam",
+    "description": "Digital Arrest Scam",
+    "color": "#FF0040",
+    "source": "MHA advisory, Supreme Court suo motu case Oct 2024, Bloomberg investigation Dec 2025, CBI Operation Chakra V",
+    "real_world_stats": {
+      "total_losses_2024": "Rs 1,776 crore in first 3 months of 2024 alone",
+      "victims": "Doctors, retired officers, engineers, students",
+      "operators": "Cambodia-based crime rings using mule accounts",
+      "helpline": "1930"
+    },
+    "variants": [
+      {
+        "id": "da_001",
+        "name": "TRAI Mobile Block Script",
+        "text": "This is a call from Telecom Regulatory Authority of India. Your mobile number has been used to send 22 illegal messages. Your number will be disconnected in 2 hours unless you cooperate with our investigation. Press 1 to speak with our officer immediately.",
+        "source": "Reported in Bloomberg investigation Dec 2025 - exact script used on neurologist victim",
+        "year": 2024,
+        "platform": "phone_call"
+      },
+      {
+        "id": "da_002",
+        "name": "CBI Parcel Drug Script",
+        "text": "I am calling from DHL courier services. A parcel booked in your name has been intercepted at Mumbai airport containing 4 credit cards, 3 passports, and 200g of MDMA. Your Aadhaar number is linked to this consignment. I am transferring you to the CBI officer handling this case.",
+        "source": "Tribune India Nov 2025 - Bengaluru woman lost Rs 31 crore over 6 months",
+        "year": 2024,
+        "platform": "phone_call"
+      },
+      {
+        "id": "da_003",
+        "name": "CBI Badge Impersonation",
+        "text": "I am Rahul Gupta, Chief Investigation Officer, badge number FA263521, Central Bureau of Investigation. You are a prime suspect in a money laundering case linked to the collapse of Jet Airways. You are hereby under digital arrest. Do not disconnect this call. Do not contact anyone including family members. Violation will result in immediate physical arrest.",
+        "source": "Bloomberg Dec 2025 - verbatim script recovered from scammer operation files",
+        "year": 2024,
+        "platform": "skype_video_call"
+      },
+      {
+        "id": "da_004",
+        "name": "NCB Narcotics WhatsApp Video",
+        "text": "NCB officer speaking. Drugs were found in a parcel sent in your name from Mumbai. You are being placed under digital arrest under Section 67 of the NDPS Act. You must stay on this video call for the next 48 hours for verification. Do not speak to your family about this matter or you will be arrested physically within the hour.",
+        "source": "Deccan Herald Aug 2025 - retired merchant navy officer and 100-year-old father lost Rs 1.29 crore",
+        "year": 2025,
+        "platform": "whatsapp_video"
+      },
+      {
+        "id": "da_005",
+        "name": "ED Money Laundering Aadhaar",
+        "text": "Your Aadhaar card number XXXX has been flagged in an ED investigation for money laundering worth Rs 45 crore. A warrant has been issued by the Supreme Court. To avoid physical arrest you must cooperate with our verification process. Transfer Rs 2 lakh to our RBI escrow account as security deposit. It will be returned after verification.",
+        "source": "Vision IAS Dec 2025 advisory citing MHA data",
+        "year": 2025,
+        "platform": "skype"
+      },
+      {
+        "id": "da_006",
+        "name": "RBI Account Freeze Verification",
+        "text": "This is the Reserve Bank of India cybercrime division. Your bank account has been linked to 14 fraudulent transactions totalling Rs 8.7 crore. Your account will be permanently frozen unless you transfer your savings to our secure RBI verification account within the next 3 hours. This is a mandatory legal process.",
+        "source": "Supreme Court case Oct 2024 - noted by Supreme Court in suo motu proceedings",
+        "year": 2024,
+        "platform": "phone_call"
+      }
+    ],
+    "scammer_playbook": {
+      "phase_1": "Initial contact - TRAI/courier claiming illegal activity linked to victim's number or identity",
+      "phase_2": "Transfer to fake CBI/NCB/ED officer - creates fear and authority",
+      "phase_3": "Digital arrest - victim kept on Skype/WhatsApp video 24-48 hours, isolated from family",
+      "phase_4": "Extraction - fake RBI escrow accounts, repeated demands escalating over weeks",
+      "isolation_tactics": ["Do not tell your family", "Criminals are watching your home", "Sharing this information is a crime", "Your phone calls are being monitored"],
+      "fake_documents_shown": ["CBI arrest warrant with Supreme Court seal", "RBI freeze order", "NDPS Act notices", "ED summons"]
+    },
+    "red_flags": [
+      "No government agency arrests via phone or video call",
+      "RBI escrow accounts do not exist",
+      "Legitimate officers never demand money to avoid arrest",
+      "Isolation demand is the #1 indicator of scam",
+      "Badge numbers and case numbers are fabricated",
+      "Skype/video call background with logos is easily faked"
+    ],
+    "immediate_action": "Hang up. Call 1930. Tell family immediately. Report at cybercrime.gov.in"
+  },
+  {
+    "family": "job_scam",
+    "description": "Fake Job Offer Scam",
+    "color": "#45B7D1",
+    "source": "Amazon India fraud alert, FTC advisory Aug 2025, Malwarebytes Dec 2024, JobsBob Mar 2026",
+    "real_world_stats": {
+      "task_scam_growth": "400% surge 2023-2024 per Malwarebytes",
+      "ftc_cases": "5,000 in 2023, 20,000 in first half of 2024",
+      "typical_loss": "Rs 10,000 to Rs 5 lakh"
+    },
+    "variants": [
+      {
+        "id": "job_001",
+        "name": "WhatsApp WFH Google Offer",
+        "text": "Hi, I am Sarah from Google HR. We have a work from home opportunity that pays Rs 50,000 per month. You only need 2-3 hours daily. No experience needed. To confirm your registration please pay Rs 999 as a refundable security deposit. Offer valid for 24 hours only.",
+        "source": "JobsBob India scam report Mar 2026 - common script used across thousands of cases",
+        "year": 2024,
+        "platform": "whatsapp"
+      },
+      {
+        "id": "job_002",
+        "name": "Telegram YouTube Like Task",
+        "text": "Hello! I am a recruiter for a digital marketing company. We have a part time opportunity for you. You just need to like and subscribe to YouTube channels. Earn Rs 500-800 per hour. Work from home. No investment needed to start. Send hi to our Telegram ID to begin your onboarding today.",
+        "source": "LinkedIn post by Mokesh U - firsthand account of Telegram scam experience 2023",
+        "year": 2023,
+        "platform": "whatsapp_to_telegram"
+      },
+      {
+        "id": "job_003",
+        "name": "Amazon Task Scam - Gamified",
+        "text": "Congratulations! You have been selected for Amazon's product optimization program. Complete simple rating tasks and earn commission. First 5 tasks are free to build trust. After that join our premium group for Rs 2,000 and earn Rs 3,000-5,000 per day. 2,847 members already earning. Limited slots left.",
+        "source": "Amazon India official fraud alert - Amazon has filed multiple police complaints against this variant",
+        "year": 2024,
+        "platform": "telegram_group"
+      },
+      {
+        "id": "job_004",
+        "name": "Advance Fee Registration",
+        "text": "Dear candidate, your profile has been shortlisted for a Data Entry position. Salary: Rs 35,000/month. Work from home. Flexible hours. To proceed you must pay a one-time refundable registration fee of Rs 1,500 via UPI. Your employee ID will be generated within 24 hours after payment.",
+        "source": "JobsBob India 2026 - fresher paid Rs 2,500 as refundable fee then Rs 5,000 for training",
+        "year": 2025,
+        "platform": "whatsapp_email"
+      },
+      {
+        "id": "job_005",
+        "name": "Deloitte Impersonation Task Scam",
+        "text": "Hi I am calling from Deloitte India. We are looking for part time research associates. The role involves product and app optimization - rating apps to improve their visibility. Starting pay Rs 800 per task set. 40 tasks per session. Join our orientation on Telegram. No fee to start.",
+        "source": "Malwarebytes Dec 2024 - scammers impersonate Deloitte, McKinsey, Amazon, Airbnb",
+        "year": 2024,
+        "platform": "phone_to_telegram"
+      }
+    ],
+    "scammer_playbook": {
+      "phase_1": "Unsolicited WhatsApp/Telegram message offering easy WFH income",
+      "phase_2": "Build trust - pay small real amounts (Rs 100-200) for first tasks",
+      "phase_3": "Upgrade offer - join premium group for Rs 2,000-5,000 to earn more",
+      "phase_4": "Locked funds - victim sees large balance but cannot withdraw without paying more fees",
+      "phase_5": "Abandonment - scammer disappears or demands final large payment to release funds"
+    },
+    "red_flags": [
+      "Any job requiring upfront payment is a scam",
+      "No real employer contacts via WhatsApp from personal numbers",
+      "Salary offers of Rs 50,000+ for simple tasks are unrealistic",
+      "Moving from WhatsApp to Telegram is a deliberate escalation tactic",
+      "Referral bonuses and group success stories are fake social proof"
+    ]
+  },
+  {
+    "family": "kyc_scam",
+    "description": "KYC / Bank Fraud",
+    "color": "#4ECDC4",
+    "source": "RBI advisory Sep 2021, Paytm blog Oct 2025, Tribune India Jun 2026, Business Standard",
+    "real_world_stats": {
+      "rbi_warning": "RBI formally warned about KYC fraud in Sep 2021 circular",
+      "modus_operandi": "Unsolicited calls/SMS/email urging KYC update",
+      "threat": "Account freeze or block if not updated immediately"
+    },
+    "variants": [
+      {
+        "id": "kyc_001",
+        "name": "SBI KYC Link SMS",
+        "text": "Dear Customer, your SBI account has been temporarily suspended due to incomplete KYC verification. To reactivate your account immediately click: sbi-kyc-update.xyz/verify and complete verification within 24 hours or your account will be permanently closed. -SBI Bank",
+        "source": "Paytm fraud blog Oct 2025 - exact format used in smishing attacks",
+        "year": 2025,
+        "platform": "sms"
+      },
+      {
+        "id": "kyc_002",
+        "name": "HDFC OTP Call",
+        "text": "Hello this is calling from HDFC Bank KYC department. Your account has been flagged for mandatory KYC update as per RBI circular. I will send you an OTP on your registered number. Please share it with me to complete verification and avoid account suspension.",
+        "source": "RBI advisory - exact modus operandi described in RBI Sep 2021 circular",
+        "year": 2024,
+        "platform": "phone_call"
+      },
+      {
+        "id": "kyc_003",
+        "name": "Paytm Wallet KYC",
+        "text": "URGENT: Your Paytm wallet has been deactivated due to incomplete KYC. To reactivate and withdraw your balance of Rs 2,340 click the link below and complete KYC within 2 hours. After this your account will be permanently blocked and balance forfeited. [link]",
+        "source": "Tribune India Jun 2026 - digital payment scam pattern documented",
+        "year": 2025,
+        "platform": "sms_whatsapp"
+      },
+      {
+        "id": "kyc_004",
+        "name": "App Install KYC",
+        "text": "Dear valued customer, your bank account requires mandatory KYC update. Please download our official KYC verification app from the link below and complete the process. Our executive will guide you through the screen sharing session to help complete verification.",
+        "source": "RBI circular - unauthorized app installation and screen sharing scam variant",
+        "year": 2024,
+        "platform": "whatsapp_sms"
+      }
+    ],
+    "scammer_playbook": {
+      "phase_1": "Fake urgency - account blocked/suspended claim",
+      "phase_2": "OTP harvest - ask for OTP to complete KYC",
+      "phase_3": "Remote access - install screen share app to steal credentials",
+      "phase_4": "Account drain - use harvested credentials to transfer funds"
+    },
+    "red_flags": [
+      "Banks never ask for OTP over phone - ever",
+      "Legitimate KYC links are always bank official domains",
+      "Screen sharing requests are always fraudulent",
+      "RBI never contacts individuals directly"
+    ]
+  },
+  {
+    "family": "upi_fraud",
+    "description": "UPI Payment Fraud",
+    "color": "#FF6B6B",
+    "source": "RBI Annual Report 2024-25, Tribune India Jun 2026, ZOOP blog May 2025",
+    "real_world_stats": {
+      "fy2024": "13.42 lakh cases, Rs 1,087 crore losses",
+      "fy2025": "12.64 lakh cases, Rs 981 crore losses",
+      "fy2026_partial": "Rs 805 crore in first 8 months",
+      "qr_collect_share": "40% of FY26 UPI frauds are QR/collect request based"
+    },
+    "variants": [
+      {
+        "id": "upi_001",
+        "name": "QR Code Receive Money Trick",
+        "text": "Hi I need to send you Rs 5,000 as refund for the item you sold. Please scan this QR code to receive the payment. Enter your UPI PIN to confirm receipt.",
+        "source": "Tribune India Jun 2026 - QR code manipulation documented as 40% of UPI fraud",
+        "year": 2025,
+        "platform": "whatsapp"
+      },
+      {
+        "id": "upi_002",
+        "name": "Customer Care Refund Collect",
+        "text": "This is Amazon customer care. We are processing your refund of Rs 1,240. Please accept the collect request we are sending to your UPI and enter your PIN to confirm. Your refund will be credited immediately.",
+        "source": "ZOOP May 2025 - fake customer care refund script documented",
+        "year": 2025,
+        "platform": "phone_call"
+      },
+      {
+        "id": "upi_003",
+        "name": "Lottery UPI Collection",
+        "text": "Congratulations! You have won Rs 50,000 in our Diwali lucky draw. To receive your prize please accept the UPI collect request from us and enter your PIN. Prize will be transferred to your account within 2 minutes.",
+        "source": "NPCI fraud awareness material 2024",
+        "year": 2024,
+        "platform": "sms_whatsapp"
+      },
+      {
+        "id": "upi_004",
+        "name": "SIM Swap Account Drain",
+        "text": "Dear customer your SIM is due for upgrade to 5G. Please visit our store with your Aadhaar and share the OTP you receive for verification. Failure to upgrade within 72 hours will result in service disconnection.",
+        "source": "RBI 2025 report - SIM swap targeting high-balance accounts, avg loss Rs 2-25 lakh",
+        "year": 2025,
+        "platform": "sms_call"
+      }
+    ],
+    "scammer_playbook": {
+      "qr_scam": "QR codes initiate payment requests - scanning SENDS money, never receives it",
+      "collect_scam": "UPI collect requests require PIN - entering PIN AUTHORIZES payment to scammer",
+      "customer_care": "Fake helpline numbers get victims to approve collect requests",
+      "sim_swap": "Fraudster obtains victim SIM using forged Aadhaar, intercepts OTPs"
+    },
+    "red_flags": [
+      "UPI PIN is ONLY for sending money, never for receiving",
+      "Scanning a QR code to receive money is impossible",
+      "Real customer care never sends collect requests",
+      "Any collect request from unknown UPI ID should be rejected"
+    ]
+  },
+  {
+    "family": "investment_scam",
+    "description": "Investment / Stock Tip Fraud",
+    "color": "#DDA0DD",
+    "source": "Kaval India 2026 report - investment scams 75% of total cybercrime losses",
+    "real_world_stats": {
+      "share_of_losses": "75% of Rs 22,495 crore cybercrime losses in 2025",
+      "types": "Fake stock tips, crypto schemes, guaranteed return platforms"
+    },
+    "variants": [
+      {
+        "id": "inv_001",
+        "name": "Telegram Stock Tip Group",
+        "text": "Join our SEBI registered expert advisory group. Our tips gave 340% returns last month. Buy XYZ stock at Rs 120. Target Rs 180 in 15 days. Free for first 7 days. After that Rs 5,000/month. 4,200 members already profiting. Join now before the next big call.",
+        "source": "SEBI investor awareness - fake SEBI registration claims",
+        "year": 2025,
+        "platform": "telegram_whatsapp"
+      },
+      {
+        "id": "inv_002",
+        "name": "Crypto Guaranteed Returns",
+        "text": "Our AI-powered crypto trading bot has delivered 28% monthly returns for 18 consecutive months. Minimum investment Rs 50,000. Your capital is 100% safe. Withdraw anytime. Join 12,000 investors already earning. Limited slots this week only.",
+        "source": "Kaval India 2026 - crypto guarantee schemes part of 75% investment scam losses",
+        "year": 2025,
+        "platform": "telegram_instagram"
+      }
+    ],
+    "red_flags": [
+      "SEBI registered advisors never guarantee returns",
+      "Crypto returns of 28% monthly are mathematically impossible sustainably",
+      "Group success stories with screenshots are fabricated",
+      "Real investment advisors are regulated and verifiable on SEBI website"
+    ]
+  },
+  {
+    "family": "delivery_scam",
+    "description": "Delivery / Customs Fraud",
+    "color": "#96CEB4",
+    "source": "Multiple news reports, Bengaluru woman case Tribune Nov 2025",
+    "variants": [
+      {
+        "id": "del_001",
+        "name": "FedEx Customs Drug Parcel",
+        "text": "This is FedEx delivery. A parcel in your name has been stopped at Delhi customs containing illegal substances. You need to pay Rs 3,500 customs clearance fee to release the parcel and avoid a police case. Pay on this UPI ID immediately to avoid FIR.",
+        "source": "Variation of DHL parcel script used in Bengaluru Rs 31 crore case",
+        "year": 2024,
+        "platform": "phone_call"
+      },
+      {
+        "id": "del_002",
+        "name": "International Parcel Customs Fee SMS",
+        "text": "Your international parcel from Amazon USA is held at customs. Customs duty of Rs 1,299 is pending. Pay within 24 hours to avoid return. Click link to pay: customs-india-pay.xyz/release",
+        "source": "Common SMS phishing variant documented in cybercrime awareness posts",
+        "year": 2025,
+        "platform": "sms"
+      }
+    ]
+  },
+  {
+    "family": "lottery_scam",
+    "description": "Lottery / Prize Fraud",
+    "color": "#F7DC6F",
+    "source": "Cyber Dost awareness campaigns, CERT-In advisories",
+    "variants": [
+      {
+        "id": "lot_001",
+        "name": "KBC Lottery WhatsApp",
+        "text": "Congratulations! Your mobile number has been selected as the winner of Rs 25 lakh in KBC Season 15 lottery. To claim your prize call our KBC lottery officer at 9876XXXXXX within 48 hours. You will need to pay Rs 5,000 as processing and TDS fee before transfer.",
+        "source": "Cyber Dost Twitter advisory - KBC lottery impersonation is perennial India scam",
+        "year": 2024,
+        "platform": "whatsapp_sms"
+      },
+      {
+        "id": "lot_002",
+        "name": "Amazon Lucky Draw iPhone",
+        "text": "AMAZON INDIA: You have been selected as today's lucky winner! Prize: Apple iPhone 15 Pro (Rs 1,34,900). To claim, pay Rs 299 shipping + Rs 500 GST = Rs 799 total. Offer expires in 2 hours. Pay at: amazon-lucky-india.tk/claim",
+        "source": "Common variant documented across multiple cybercrime awareness portals",
+        "year": 2025,
+        "platform": "sms_whatsapp"
+      }
+    ]
+  },
+  {
+    "family": "impersonation_scam",
+    "description": "Friend / Family Impersonation",
+    "color": "#BB8FCE",
+    "source": "Common across all cybercrime advisory portals",
+    "variants": [
+      {
+        "id": "imp_001",
+        "name": "Son Lost Phone Emergency",
+        "text": "Papa this is me Rohit. I lost my phone in an accident. I am messaging from my friend Suresh number. I am in Pune hospital. Please send Rs 8,000 urgently on this GPay number. I will return when I come home. Please do not call this number just send money.",
+        "source": "Standard impersonation script variant - reported across multiple Indian cybercrime portals",
+        "year": 2024,
+        "platform": "whatsapp_sms"
+      }
+    ]
+  }
+]

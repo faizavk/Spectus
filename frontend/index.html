@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectus — AI Cyber Forensics Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg:#080C10;--surface:#0D1117;--surface2:#161B22;--border:#21262D;
+  --accent:#00FF88;--accent3:#FFB800;--accent4:#00B4FF;
+  --text:#E6EDF3;--muted:#8B949E;--scam:#FF3860;--sus:#FFB800;--safe:#00FF88;
+  --mono:'Space Mono',monospace;--sans:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 60% 40% at 10% 20%,rgba(0,255,136,.04) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 90% 80%,rgba(0,180,255,.04) 0%,transparent 70%);
+  pointer-events:none;z-index:0;}
+#root{position:relative;z-index:1;}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 40px;
+  border-bottom:1px solid var(--border);background:rgba(8,12,16,.92);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:9px;}
+.logo-box{width:28px;height:28px;border:2px solid var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.nav-tabs{display:flex;gap:3px;}
+.tab{padding:6px 12px;background:transparent;border:1px solid transparent;color:var(--muted);
+  font-family:var(--mono);font-size:10px;cursor:pointer;border-radius:6px;transition:all .2s;letter-spacing:.05em;}
+.tab:hover{color:var(--text);border-color:var(--border);}
+.tab.active{color:var(--accent);border-color:var(--accent);background:rgba(0,255,136,.05);}
+
+.hero{text-align:center;padding:60px 40px 36px;max-width:740px;margin:0 auto;}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;
+  border:1px solid rgba(0,255,136,.3);border-radius:100px;font-family:var(--mono);
+  font-size:10px;color:var(--accent);margin-bottom:18px;background:rgba(0,255,136,.05);}
+.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.hero h1{font-size:clamp(30px,5vw,58px);font-weight:800;line-height:1.06;letter-spacing:-.03em;margin-bottom:12px;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:14px;color:var(--muted);line-height:1.6;max-width:480px;margin:0 auto;}
+
+.main{max-width:1080px;margin:0 auto;padding:0 40px 80px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+.ctitle{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.13em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+.ctitle::before{content:'';width:3px;height:10px;background:var(--accent);border-radius:2px;}
+
+.textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:13px;color:var(--text);font-family:var(--mono);font-size:12px;line-height:1.6;
+  resize:vertical;min-height:108px;outline:none;transition:border-color .2s;}
+.textarea:focus{border-color:var(--accent);}
+.textarea::placeholder{color:var(--muted);}
+.input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:11px 13px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .2s;}
+.input:focus{border-color:var(--accent);}
+.input::placeholder{color:var(--muted);}
+.row{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap;}
+.btn{padding:10px 20px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;
+  border-radius:8px;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.btn-p{background:var(--accent);color:#000;flex:1;justify-content:center;}
+.btn-p:hover{background:#00e077;transform:translateY(-1px);}
+.btn-p:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-g{background:transparent;color:var(--muted);border:1px solid var(--border);font-size:10px;padding:6px 11px;}
+.btn-g:hover{color:var(--text);border-color:var(--muted);}
+.btn-b{background:rgba(0,180,255,.12);color:var(--accent4);border:1px solid rgba(0,180,255,.25);}
+.btn-b:hover{background:rgba(0,180,255,.22);}
+
+.vb{border-radius:10px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;border:1px solid;animation:si .3s ease;}
+@keyframes si{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+.vs{background:rgba(255,56,96,.08);border-color:rgba(255,56,96,.3);}
+.vsu{background:rgba(255,184,0,.08);border-color:rgba(255,184,0,.3);}
+.vok{background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.3);}
+.vl{font-family:var(--mono);font-size:19px;font-weight:700;}
+.vs .vl{color:var(--scam);}.vsu .vl{color:var(--sus);}.vok .vl{color:var(--safe);}
+.vp{font-family:var(--mono);font-size:11px;padding:4px 12px;border-radius:100px;font-weight:700;}
+.vs .vp{background:rgba(255,56,96,.15);color:var(--scam);}
+.vsu .vp{background:rgba(255,184,0,.15);color:var(--sus);}
+.vok .vp{background:rgba(0,255,136,.15);color:var(--safe);}
+
+.arrest-banner{background:rgba(255,0,64,.1);border:2px solid rgba(255,0,64,.55);
+  border-radius:10px;padding:15px 18px;margin-bottom:14px;animation:ap 1.8s ease infinite;}
+@keyframes ap{0%,100%{border-color:rgba(255,0,64,.55)}50%{border-color:rgba(255,0,64,1)}}
+.arrest-title{font-family:var(--mono);font-size:13px;font-weight:700;color:#FF0040;
+  display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.arrest-body{font-size:12px;color:var(--muted);line-height:1.55;}
+.arrest-body strong{color:var(--text);}
+
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;}
+.sc{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 13px;}
+.sn{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.08em;margin-bottom:6px;}
+.sb{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.sf{height:100%;border-radius:2px;transition:width .5s ease;}
+.sv{font-family:var(--mono);font-size:12px;font-weight:700;margin-top:4px;}
+
+.tactic{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;
+  background:rgba(255,56,96,.1);border:1px solid rgba(255,56,96,.2);
+  border-radius:100px;font-family:var(--mono);font-size:9px;color:var(--scam);margin:2px;}
+.t-safe{background:rgba(0,255,136,.1);border-color:rgba(0,255,136,.2);color:var(--safe);}
+.t-arrest{background:rgba(255,0,64,.18);border-color:rgba(255,0,64,.5);color:#FF0040;font-weight:700;}
+
+.flag{display:flex;align-items:flex-start;gap:8px;padding:8px 0;
+  border-bottom:1px solid var(--border);font-size:12px;line-height:1.5;}
+.flag:last-child{border-bottom:none;}
+.fd{color:var(--scam);font-size:10px;margin-top:2px;flex-shrink:0;}
+
+.sim{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;margin-bottom:6px;}
+.sim-c{font-family:var(--mono);font-size:9px;color:var(--accent3);letter-spacing:.08em;margin-bottom:3px;}
+.sim-t{font-size:11px;color:var(--muted);}
+
+.diff-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:14px;font-family:var(--mono);font-size:11px;line-height:1.9;word-wrap:break-word;}
+.de{color:var(--muted);}
+.dd{color:#FF3860;background:rgba(255,56,96,.15);text-decoration:line-through;padding:1px 4px;border-radius:3px;margin:0 2px;}
+.di{color:#00FF88;background:rgba(0,255,136,.15);padding:1px 4px;border-radius:3px;margin:0 2px;}
+.ev-tag{display:inline-flex;gap:4px;padding:3px 9px;background:rgba(255,184,0,.1);
+  border:1px solid rgba(255,184,0,.2);border-radius:100px;font-family:var(--mono);font-size:9px;color:var(--sus);margin:2px;}
+
+.rbox{background:var(--surface2);border-left:3px solid var(--accent4);padding:11px 13px;
+  border-radius:0 7px 7px 0;font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:12px;}
+
+.rm{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:7px 0;}
+.rf{height:100%;border-radius:3px;transition:width .6s ease;}
+.rl{background:var(--safe);}.rmid{background:var(--sus);}.rh{background:var(--scam);}
+
+.fr{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.fr:last-child{border-bottom:none;}
+.chk{color:var(--safe);}.crs{color:var(--scam);}.wrn{color:var(--sus);}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+.sv2{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--accent);display:block;}
+.sl{font-size:11px;color:var(--muted);margin-top:2px;}
+
+.fi{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);}
+.fb{padding:2px 7px;border-radius:4px;font-family:var(--mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.fm{background:rgba(0,180,255,.15);color:var(--accent4);}
+.fu{background:rgba(255,184,0,.15);color:var(--sus);}
+.fp{background:rgba(255,56,96,.15);color:var(--scam);}
+.fpv{font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:2px;}
+.fmt{font-family:var(--mono);font-size:9px;color:var(--muted);opacity:.6;}
+
+.skel{background:linear-gradient(90deg,var(--surface2) 25%,#1c2128 50%,var(--surface2) 75%);
+  background-size:200% 100%;animation:sh 1.4s infinite;border-radius:6px;}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.how-step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);}
+.how-step:last-child{border-bottom:none;}
+.hn{width:28px;height:28px;border-radius:7px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);
+  color:var(--accent);font-family:var(--mono);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.ht{font-weight:700;font-size:13px;margin-bottom:2px;}
+.hd{font-size:11px;color:var(--muted);line-height:1.5;}
+
+.pb-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;}
+.pb-hdr{display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:2px;}
+.pb-icon{font-size:18px;}
+.pb-title{font-weight:700;font-size:13px;}
+.pb-cat{font-family:var(--mono);font-size:9px;color:var(--sus);letter-spacing:.07em;}
+.pbs{margin-top:10px;}
+.pbst{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.pb-step{display:flex;gap:7px;font-size:11px;color:var(--muted);margin-bottom:4px;line-height:1.4;}
+.pb-step::before{content:'→';color:var(--accent);flex-shrink:0;}
+.pb-red{display:flex;gap:7px;font-size:11px;color:var(--scam);margin-bottom:4px;}
+.pb-red::before{content:'⚠';flex-shrink:0;}
+.pb-act{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+  background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);
+  border-radius:100px;font-family:var(--mono);font-size:9px;color:var(--accent);margin:2px;}
+
+.em-card{background:rgba(255,0,64,.05);border:1px solid rgba(255,0,64,.25);border-radius:12px;padding:20px;margin-bottom:14px;}
+.em-title{font-family:var(--mono);font-size:12px;font-weight:700;color:#FF0040;margin-bottom:3px;}
+.em-sub{font-size:11px;color:var(--muted);margin-bottom:14px;}
+.em-action{display:flex;align-items:center;gap:11px;padding:12px 14px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:9px;
+  margin-bottom:9px;cursor:pointer;transition:all .2s;text-decoration:none;color:inherit;}
+.em-action:hover{border-color:var(--accent);background:rgba(0,255,136,.03);}
+.em-icon{font-size:20px;flex-shrink:0;}
+.em-at{font-weight:700;font-size:13px;}
+.em-as{font-size:10px;color:var(--muted);margin-top:2px;}
+.em-btn{margin-left:auto;padding:5px 12px;background:var(--accent);color:#000;
+  border-radius:6px;font-family:var(--mono);font-size:9px;font-weight:700;border:none;cursor:pointer;}
+.rpt-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:13px;font-family:var(--mono);font-size:10px;line-height:1.8;color:var(--muted);
+  white-space:pre-wrap;margin-top:11px;}
+.copy-btn{padding:7px 14px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.22);
+  color:var(--accent);border-radius:6px;font-family:var(--mono);font-size:9px;cursor:pointer;margin-top:7px;font-weight:700;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+@media(max-width:768px){
+  .nav{padding:12px 16px;}
+  .main{padding:0 16px 60px;}
+  .hero{padding:40px 16px 24px;}
+  .two-col,.sg,.stats-grid,.psych-grid,.demo-grid{grid-template-columns:1fr;}
+  .nav-tabs{display:none;}
+}
+/* ── AI DEBATE PANEL ─────────── */
+.debate-engine{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:9px;display:flex;align-items:flex-start;gap:11px;transition:border-color .2s;}
+.debate-engine:hover{border-color:rgba(0,255,136,.3);}
+.de-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.de-name{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:3px;}
+.de-verdict{font-family:var(--mono);font-size:13px;font-weight:700;margin-bottom:3px;}
+.de-reasoning{font-size:11px;color:var(--muted);line-height:1.5;}
+.de-conf{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:100px;margin-left:auto;flex-shrink:0;white-space:nowrap;}
+.de-scam .de-verdict{color:var(--scam);}.de-scam .de-conf{background:rgba(255,56,96,.15);color:var(--scam);}
+.de-sus .de-verdict{color:var(--sus);}.de-sus .de-conf{background:rgba(255,184,0,.15);color:var(--sus);}
+.de-safe .de-verdict{color:var(--safe);}.de-safe .de-conf{background:rgba(0,255,136,.15);color:var(--safe);}
+.de-final{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);border-radius:9px;padding:13px;margin-top:11px;display:flex;align-items:center;gap:11px;}
+.de-final-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;}
+.de-final-verdict{font-family:var(--mono);font-size:19px;font-weight:700;}
+/* ── SCAM SIMULATOR ──────────── */
+.sim-step{display:flex;gap:13px;margin-bottom:14px;}
+.sim-num{width:28px;height:28px;border-radius:50%;background:rgba(255,56,96,.12);border:1px solid rgba(255,56,96,.3);color:var(--scam);font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sim-phase{font-family:var(--mono);font-size:9px;color:var(--sus);letter-spacing:.1em;margin-bottom:2px;}
+.sim-action{font-size:12px;font-weight:600;margin-bottom:2px;}
+.sim-tactic{font-size:11px;color:var(--muted);}
+.sim-victim{font-size:10px;color:var(--sus);font-style:italic;margin-top:2px;}
+.sim-outcome{background:rgba(255,56,96,.06);border:1px solid rgba(255,56,96,.18);border-radius:8px;padding:11px;margin-top:13px;}
+.sim-stat{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.sim-stat:last-child{border-bottom:none;}
+.sim-escape{background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.18);border-radius:8px;padding:9px 13px;margin-top:9px;font-size:11px;color:var(--safe);}
+/* ── CASE INVESTIGATOR ───────── */
+.case-hdr{background:rgba(0,180,255,.05);border:1px solid rgba(0,180,255,.18);border-radius:10px;padding:14px;margin-bottom:13px;}
+.case-id{font-family:var(--mono);font-size:10px;color:var(--accent4);letter-spacing:.1em;}
+.case-title{font-size:16px;font-weight:800;margin:5px 0 3px;letter-spacing:-.01em;}
+.case-meta{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.case-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:rgba(255,56,96,.12);border:1px solid rgba(255,56,96,.25);border-radius:100px;font-family:var(--mono);font-size:9px;color:var(--scam);margin-top:5px;}
+.threat-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:11px;}
+.ta-name{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--sus);margin-bottom:3px;}
+.ta-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.ev-item{display:flex;gap:7px;font-size:11px;padding:5px 0;border-bottom:1px solid var(--border);}
+.ev-item:last-child{border-bottom:none;}
+.ev-item::before{content:'◆';color:var(--scam);flex-shrink:0;font-size:7px;margin-top:3px;}
+.legal-tag{display:inline-flex;padding:2px 8px;background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.18);border-radius:4px;font-family:var(--mono);font-size:9px;color:var(--sus);margin:2px;}
+/* ── PSYCHOLOGY REPORT ────────── */
+.psych-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.psych-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;}
+.psych-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px;}
+.psych-value{font-size:12px;font-weight:600;line-height:1.4;}
+.bias-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.bias-item:last-child{border-bottom:none;}
+.bias-name{font-family:var(--mono);color:var(--sus);font-size:9px;font-weight:700;flex-shrink:0;width:130px;}
+.counter-box{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.18);border-radius:8px;padding:11px;margin-top:11px;font-size:11px;color:var(--muted);line-height:1.6;}
+/* ── VICTIM RISK PROFILE ─────── */
+.risk-target{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);}
+.risk-target:last-child{border-bottom:none;}
+.rt-score{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;flex-shrink:0;}
+.rt-h{background:rgba(255,56,96,.12);color:var(--scam);}
+.rt-m{background:rgba(255,184,0,.12);color:var(--sus);}
+.rt-group{font-size:12px;font-weight:700;margin-bottom:2px;}
+.rt-reason{font-size:11px;color:var(--muted);}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.demo-item{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px;}
+.demo-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.08em;margin-bottom:3px;}
+.demo-val{font-size:11px;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+// Charts implemented with pure SVG — no external dependencies
+const API = "http://localhost:8000/api";
+
+function Sk({ h=13, w="100%", mb=9, r=6 }) {
+  return <div className="skel" style={{height:h,width:w,marginBottom:mb,borderRadius:r}}/>;
+}
+
+function SigBar({ label, value, max=1 }) {
+  const pct = Math.round((value/max)*100);
+  const color = pct>=70?"#FF3860":pct>=40?"#FFB800":"#00FF88";
+  return (
+    <div className="sc">
+      <div className="sn">{label}</div>
+      <div className="sb"><div className="sf" style={{width:`${pct}%`,background:color}}/></div>
+      <div className="sv" style={{color}}>{pct}%</div>
+    </div>
+  );
+}
+
+function VerdictBanner({ verdict, confidence }) {
+  const cls = verdict==="SCAM"?"vs":verdict==="SUSPICIOUS"?"vsu":"vok";
+  const icon = verdict==="SCAM"?"⛔":verdict==="SUSPICIOUS"?"⚠️":"✅";
+  return (
+    <div className={`vb ${cls}`}>
+      <div style={{display:"flex",alignItems:"center",gap:11}}>
+        <span style={{fontSize:21}}>{icon}</span>
+        <div>
+          <div className="vl">{verdict}</div>
+          <div style={{fontSize:10,color:"var(--muted)",fontFamily:"var(--mono)",marginTop:1}}>Ensemble of 3 AI signals</div>
+        </div>
+      </div>
+      <div className="vp">{Math.round(confidence*100)}% confidence</div>
+    </div>
+  );
+}
+
+function Radar6({ data }) {
+  if (!data?.length) return null;
+  const cx=120,cy=115,r=82,n=data.length;
+  const ang=data.map((_,i)=>(Math.PI*2*i/n)-Math.PI/2);
+  const pt=(rad,i)=>[cx+rad*Math.cos(ang[i]),cy+rad*Math.sin(ang[i])];
+  const rings=[0.25,0.5,0.75,1];
+  const grid=rings.map(p=>data.map((_,i)=>pt(r*p,i)).map((c,i)=>(i===0?`M${c[0]},${c[1]}`:`L${c[0]},${c[1]}`)).join('')+'Z');
+  const spokes=data.map((_,i)=>{const[x,y]=pt(r,i);return `M${cx},${cy}L${x},${y}`;});
+  const dpts=data.map((d,i)=>pt(r*(Math.min(d.value,10)/10),i));
+  const poly=dpts.map((c,i)=>(i===0?`M${c[0]},${c[1]}`:`L${c[0]},${c[1]}`)).join('')+'Z';
+  return (
+    <div style={{display:"flex",justifyContent:"center"}}>
+      <svg viewBox="0 0 240 230" style={{width:260,height:220}}>
+        {grid.map((d,i)=><path key={i} d={d} fill="none" stroke="#21262D" strokeWidth="1"/>)}
+        {spokes.map((d,i)=><path key={i} d={d} fill="none" stroke="#21262D" strokeWidth="1"/>)}
+        <path d={poly} fill="rgba(255,56,96,0.18)" stroke="#FF3860" strokeWidth="1.8"/>
+        {dpts.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="3" fill="#FF3860"/>)}
+        {data.map((d,i)=>{const[x,y]=pt(r+18,i);return(
+          <text key={i} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
+            fill="#8B949E" fontSize="8" fontFamily="Space Mono">{d.axis}</text>
+        );})}
+      </svg>
+    </div>
+  );
+}
+
+function DigitalArrestBanner({ data }) {
+  if (!data?.is_digital_arrest) return null;
+  return (
+    <div className="arrest-banner">
+      <div className="arrest-title">🚨 DIGITAL ARREST SCAM DETECTED</div>
+      <div className="arrest-body">
+        <strong>This is India's most dangerous cyber fraud.</strong> Scammers impersonate CBI/NCB/ED officers and claim you are "under digital arrest."{" "}
+        <strong>No government agency arrests via phone or video call. Hang up immediately.</strong>{" "}
+        Call <strong style={{color:"#FF0040"}}>1930</strong> (National Cybercrime Helpline) right now.
+      </div>
+    </div>
+  );
+}
+
+function MutationView({ mutation }) {
+  if (!mutation?.available) return null;
+  const { diff_tokens, evasion_techniques, similarity_pct, mutation_level, known_scam_category, verdict } = mutation;
+  const lc = mutation_level==="HIGH"?"var(--scam)":mutation_level==="MEDIUM"?"var(--sus)":"var(--safe)";
+  return (
+    <div className="card">
+      <div className="ctitle">Mutation Analysis — Variant Detector</div>
+      <div style={{display:"flex",gap:16,marginBottom:12,flexWrap:"wrap"}}>
+        <span style={{fontFamily:"var(--mono)",fontSize:11}}>Match: <strong style={{color:lc}}>{similarity_pct}% similar</strong></span>
+        <span style={{fontFamily:"var(--mono)",fontSize:11}}>Level: <strong style={{color:lc}}>{mutation_level}</strong></span>
+        <span style={{fontFamily:"var(--mono)",fontSize:11,color:"var(--sus)"}}>{known_scam_category?.replace(/_/g," ").toUpperCase()}</span>
+      </div>
+      <div style={{fontSize:12,color:"var(--muted)",marginBottom:11,lineHeight:1.5}}>{verdict}</div>
+      {diff_tokens?.length>0 && <>
+        <div className="ctitle" style={{marginTop:8}}>Word Diff (known scam → your input)</div>
+        <div className="diff-wrap">
+          {diff_tokens.map((t,i)=><span key={i} className={t.type==="equal"?"de":t.type==="delete"?"dd":"di"}>{t.word} </span>)}
+        </div>
+      </>}
+      {evasion_techniques?.length>0 && <div style={{marginTop:11}}>
+        <div className="ctitle">Evasion Techniques</div>
+        {evasion_techniques.map((e,i)=><span key={i} className="ev-tag">⚡ {e}</span>)}
+      </div>}
+    </div>
+  );
+}
+
+function HowItWorks() {
+  const steps = [
+    {n:"01",t:"ML Classifier (45% without Groq)",d:"TF-IDF + Logistic Regression on 89 labeled examples. Fast, deterministic, works offline."},
+    {n:"02",t:"Semantic Similarity (30%)",d:"ChromaDB vector search against 18 seeded scam patterns using all-MiniLM-L6-v2."},
+    {n:"03",t:"LLM Reasoning (40% with Groq)",d:"Llama 3.1 via Groq — structured JSON reasoning about manipulation tactics and red flags."},
+    {n:"04",t:"Behavioral Fingerprinting",d:"Regex scoring across 6 psychological dimensions: urgency, authority, reward, fear, info-harvest, payment."},
+    {n:"05",t:"Digital Arrest Detection",d:"Dedicated detector for India's most dangerous fraud — CBI/NCB/ED impersonation with isolation + arrest threats."},
+    {n:"06",t:"Mutation Analysis",d:"Python difflib compares your input against the closest ChromaDB scam to reveal how scammers mutated the original."},
+  ];
+  return (
+    <div className="card">
+      <div className="ctitle">How Spectus Works</div>
+      {steps.map(s=>(
+        <div key={s.n} className="how-step">
+          <div className="hn">{s.n}</div>
+          <div><div className="ht">{s.t}</div><div className="hd">{s.d}</div></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AnalysisSkeleton() {
+  return (
+    <div style={{animation:"si .3s ease"}}>
+      <Sk h={68} mb={16} r={10}/>
+      <div className="two-col">
+        <div>
+          <div className="card"><Sk h={11} w="40%" mb={11}/><Sk h={58} mb={7}/><Sk h={9} w="30%" mb={0}/></div>
+          <div className="card" style={{marginTop:14}}>
+            <Sk h={9} w="35%" mb={11}/>
+            {[1,2,3,4].map(i=><div key={i}><Sk h={9} w="50%" mb={5}/><Sk h={3} mb={11}/></div>)}
+          </div>
+        </div>
+        <div className="card">
+          <Sk h={9} w="45%" mb={11}/>
+          <Sk h={190} r={8} mb={11}/>
+          <div style={{display:"flex",gap:7}}>{[1,2,3].map(i=><Sk key={i} h={22} w={90} r={100} mb={0}/>)}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function exportPDF(result, inputText) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const now = new Date().toLocaleString("en-IN");
+  let y = 20;
+  doc.setFillColor(8,12,16); doc.rect(0,0,210,297,"F");
+  doc.setTextColor(0,255,136); doc.setFontSize(16); doc.setFont("courier","bold");
+  doc.text("SPECTUS — ANALYSIS REPORT",20,y); y+=9;
+  doc.setTextColor(139,148,158); doc.setFontSize(8); doc.setFont("courier","normal");
+  doc.text(`Report ID: ${result.report_id||"N/A"} | ${now}`,20,y); y+=11;
+  const vc = result.verdict==="SCAM"?[255,56,96]:result.verdict==="SUSPICIOUS"?[255,184,0]:[0,255,136];
+  doc.setTextColor(...vc); doc.setFontSize(20); doc.setFont("courier","bold");
+  doc.text(`VERDICT: ${result.verdict}`,20,y); y+=7;
+  doc.setTextColor(230,237,243); doc.setFontSize(10);
+  doc.text(`Confidence: ${Math.round(result.ensemble_confidence*100)}%  |  Type: ${result.scam_type?.replace(/_/g," ").toUpperCase()||"Unknown"}`,20,y); y+=11;
+  doc.setTextColor(139,148,158); doc.setFontSize(8); doc.text("ANALYZED TEXT:",20,y); y+=5;
+  doc.setTextColor(230,237,243);
+  const tl = doc.splitTextToSize(inputText.substring(0,400),170);
+  doc.text(tl,20,y); y+=tl.length*4+7;
+  doc.setTextColor(0,180,255); doc.setFont("courier","bold"); doc.setFontSize(8);
+  doc.text("AI REASONING:",20,y); y+=5;
+  doc.setTextColor(139,148,158); doc.setFont("courier","normal");
+  const rl = doc.splitTextToSize(result.reasoning||"",170);
+  doc.text(rl,20,y); y+=rl.length*4+7;
+  doc.setTextColor(0,255,136); doc.setFont("courier","bold");
+  doc.text("SIGNALS:",20,y); y+=5;
+  doc.setTextColor(230,237,243); doc.setFont("courier","normal");
+  const sig = result.signals||{};
+  doc.text(`ML: ${Math.round((sig.ml_classifier||0)*100)}%  Semantic: ${Math.round((sig.semantic_similarity||0)*100)}%  LLM: ${Math.round((sig.llm_analysis||0)*100)}%  Behavioral: ${sig.behavioral_score||0}/10`,20,y); y+=9;
+  if (result.behavioral?.tactics_detected?.length>0) {
+    doc.setTextColor(255,56,96); doc.setFont("courier","bold");
+    doc.text("MANIPULATION TACTICS:",20,y); y+=5;
+    doc.setTextColor(230,237,243); doc.setFont("courier","normal");
+    result.behavioral.tactics_detected.forEach(t=>{doc.text(`  • ${t}`,20,y);y+=4;});
+    y+=4;
+  }
+  if (result.behavioral?.digital_arrest?.is_digital_arrest) {
+    doc.setTextColor(255,0,64); doc.setFont("courier","bold");
+    doc.text("!! DIGITAL ARREST SCAM — Call 1930 immediately !!",20,y); y+=8;
+  }
+  doc.setTextColor(139,148,158); doc.setFontSize(7);
+  doc.text("Spectus | cybercrime.gov.in | Helpline: 1930",20,287);
+  doc.save(`Spectus_${result.report_id||"report"}.pdf`);
+}
+
+/* ── MESSAGE ANALYZER ─────────────────────────────── */
+/* ── AI DEBATE PANEL ──────────────────────────────── */
+function AIDebatePanel({ signals, behavioral, llmResult, verdict, confidence }) {
+  if (!signals) return null;
+
+  const groqConf = signals.llm_analysis || 0;
+  const mlConf = signals.ml_classifier || 0;
+  const semConf = signals.semantic_similarity || 0;
+  const behScore = (signals.behavioral_score || 0) / 10;
+  const isDA = behavioral?.digital_arrest?.is_digital_arrest;
+
+  function engineVerdict(conf, threshold=0.5) {
+    return conf >= 0.75 ? "SCAM" : conf >= threshold ? "SUSPICIOUS" : "LIKELY SAFE";
+  }
+  function cls(v) { return v==="SCAM"?"de-scam":v==="SUSPICIOUS"?"de-sus":"de-safe"; }
+  function icon(v) { return v==="SCAM"?"⛔":v==="SUSPICIOUS"?"⚠️":"✅"; }
+
+  const engines = [
+    {
+      name: "ML CLASSIFIER ENGINE",
+      icon: "🤖",
+      conf: mlConf,
+      verdict: engineVerdict(mlConf),
+      reasoning: mlConf>=0.65
+        ? "High-frequency scam tokens matched. TF-IDF pattern alignment with training corpus exceeds threshold."
+        : mlConf>=0.45
+        ? "Partial pattern match detected. Some scam indicators present but below confidence threshold."
+        : "No significant scam patterns detected in token analysis."
+    },
+    {
+      name: "SEMANTIC VECTOR ENGINE",
+      icon: "🧬",
+      conf: semConf,
+      verdict: engineVerdict(semConf),
+      reasoning: semConf>=0.65
+        ? `High cosine similarity to known scam variants in ChromaDB corpus. Embedding distance indicates strong family match.`
+        : semConf>=0.40
+        ? "Moderate semantic similarity to known scam patterns. Partial alignment with scam family vectors."
+        : "Low semantic similarity to known scam patterns in database."
+    },
+    {
+      name: "GROQ LLM REASONER",
+      icon: "🧠",
+      conf: groqConf,
+      verdict: signals.groq_available ? engineVerdict(groqConf) : "UNAVAILABLE",
+      reasoning: signals.groq_available
+        ? (groqConf>=0.7 ? "Contextual analysis confirms manipulation intent. Mismatch between stated purpose and requested actions detected."
+          : groqConf>=0.4 ? "Partial manipulation indicators found. Context is ambiguous."
+          : "No clear manipulation intent found in contextual analysis.")
+        : "Groq LLM unavailable — ML + semantic signals used for ensemble."
+    },
+    {
+      name: "BEHAVIORAL FINGERPRINT ENGINE",
+      icon: "🔬",
+      conf: behScore,
+      verdict: isDA ? "SCAM" : engineVerdict(behScore, 0.4),
+      reasoning: isDA
+        ? "🚨 DIGITAL ARREST PATTERN CONFIRMED. Authority impersonation + isolation demand = critical threat."
+        : behavioral?.tactics_detected?.length > 0
+        ? `Detected: ${behavioral.tactics_detected.slice(0,2).join(", ")}. Manipulation score: ${signals.behavioral_score}/10.`
+        : "No significant behavioral manipulation patterns detected."
+    }
+  ];
+
+  const finalCls = verdict==="SCAM"?"de-scam":verdict==="SUSPICIOUS"?"de-sus":"de-safe";
+  const finalIcon = verdict==="SCAM"?"⛔":verdict==="SUSPICIOUS"?"⚠️":"✅";
+
+  return (
+    <div className="card">
+      <div className="ctitle">AI Debate Panel — How Each Engine Voted</div>
+      {engines.map((e,i)=>{
+        const ev = e.verdict==="UNAVAILABLE"?"de-sus":cls(e.verdict);
+        return (
+          <div key={i} className={`debate-engine ${ev}`}>
+            <span className="de-icon">{e.icon}</span>
+            <div style={{flex:1}}>
+              <div className="de-name">{e.name}</div>
+              <div className="de-verdict">{e.verdict}</div>
+              <div className="de-reasoning">{e.reasoning}</div>
+            </div>
+            <div className="de-conf">{e.verdict==="UNAVAILABLE"?"N/A":`${Math.round(e.conf*100)}%`}</div>
+          </div>
+        );
+      })}
+      <div className={`de-final ${finalCls}`}>
+        <span style={{fontSize:22}}>{finalIcon}</span>
+        <div>
+          <div className="de-final-label">ENSEMBLE FINAL VERDICT</div>
+          <div className="de-final-verdict" style={{color:verdict==="SCAM"?"var(--scam)":verdict==="SUSPICIOUS"?"var(--sus)":"var(--safe)"}}>{verdict} — {Math.round(confidence*100)}% confidence</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── SCAM SIMULATOR ───────────────────────────────── */
+function ScamSimulator({ simulation }) {
+  if (!simulation?.steps) return null;
+  return (
+    <div className="card">
+      <div className="ctitle">Scam Simulator — What Happens If You Respond?</div>
+      <div style={{background:"rgba(255,184,0,.06)",border:"1px solid rgba(255,184,0,.2)",borderRadius:8,padding:"10px 13px",marginBottom:16,fontSize:12,color:"var(--sus)"}}>
+        ⚡ <strong style={{color:"var(--text)"}}>If victim responds:</strong> {simulation.if_victim_responds}
+      </div>
+      {simulation.steps?.map((s,i)=>(
+        <div key={i}>
+          <div className="sim-step">
+            <div>
+              <div className="sim-num">{s.step}</div>
+              {i < simulation.steps.length-1 && <div style={{width:1,background:"rgba(255,56,96,.2)",height:16,marginLeft:13,marginTop:3}}/>}
+            </div>
+            <div style={{flex:1}}>
+              <div className="sim-phase">{s.phase?.toUpperCase()}</div>
+              <div className="sim-action">{s.action}</div>
+              <div className="sim-tactic">Tactic: {s.tactic}</div>
+              <div className="sim-victim">Victim feels: "{s.victim_state}"</div>
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="sim-outcome">
+        <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--scam)",letterSpacing:".1em",marginBottom:8}}>OUTCOME</div>
+        <div style={{fontSize:12,marginBottom:10}}>{simulation.final_outcome}</div>
+        {[
+          ["Typical Loss", simulation.average_loss],
+          ["Duration", simulation.duration],
+          ["Real Case", simulation.real_case_reference],
+        ].map(([l,v],i)=>v&&(
+          <div key={i} className="sim-stat">
+            <span style={{color:"var(--muted)"}}>{l}</span>
+            <span style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--text)",textAlign:"right",maxWidth:"60%"}}>{v}</span>
+          </div>
+        ))}
+      </div>
+      {simulation.escape_window && (
+        <div className="sim-escape">
+          ✓ <strong>Escape Window:</strong> {simulation.escape_window}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── AI CASE INVESTIGATOR ─────────────────────────── */
+function CaseInvestigator({ data }) {
+  if (!data?.case_id) return null;
+  const riskColor = data.risk_to_victim==="CRITICAL"?"var(--scam)":data.risk_to_victim==="HIGH"?"var(--sus)":"var(--safe)";
+  return (
+    <div className="card">
+      <div className="ctitle">AI Case Investigation Brief</div>
+      <div className="case-hdr">
+        <div className="case-id">CASE {data.case_id}</div>
+        <div className="case-title">{data.scam_type?.replace(/_/g," ").toUpperCase() || "CYBER FRAUD"} INVESTIGATION</div>
+        <div className="case-meta">Filed: {data.timestamp} · Confidence: {data.confidence_pct}%</div>
+        <div className="case-status"><span style={{width:5,height:5,background:"var(--scam)",borderRadius:"50%",display:"inline-block"}}/>ACTIVE INVESTIGATION</div>
+      </div>
+
+      <div className="threat-box">
+        <div className="ta-name">🎯 THREAT ACTOR: {data.threat_actor_group}</div>
+        <div className="ta-desc">{data.threat_actor_description}</div>
+        {data.operation_mode && <div style={{marginTop:6,fontSize:11,color:"var(--sus)"}}>Mode: {data.operation_mode}</div>}
+      </div>
+
+      {data.evidence_summary?.length>0 && (
+        <div style={{marginBottom:12}}>
+          <div className="ctitle">Evidence Log</div>
+          {data.evidence_summary.map((e,i)=><div key={i} className="ev-item">{e}</div>)}
+        </div>
+      )}
+
+      <div className="two-col" style={{marginBottom:12}}>
+        {data.psychological_weapons?.length>0 && (
+          <div>
+            <div className="ctitle">Psychological Weapons</div>
+            {data.psychological_weapons.map((p,i)=><div key={i} className="ev-item">{p}</div>)}
+          </div>
+        )}
+        {data.infrastructure_used?.length>0 && (
+          <div>
+            <div className="ctitle">Infrastructure Used</div>
+            {data.infrastructure_used.map((p,i)=><div key={i} className="ev-item">{p}</div>)}
+          </div>
+        )}
+      </div>
+
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+        <div>
+          <div className="ctitle">Risk to Victim</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:16,fontWeight:700,color:riskColor}}>{data.risk_to_victim}</div>
+        </div>
+        {data.legal_sections_applicable?.length>0 && (
+          <div>
+            <div className="ctitle">Applicable Sections</div>
+            {data.legal_sections_applicable.map((l,i)=><span key={i} className="legal-tag">{l}</span>)}
+          </div>
+        )}
+      </div>
+
+      {data.investigation_notes && (
+        <div className="rbox" style={{borderLeftColor:"var(--sus)"}}>
+          <strong style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--sus)"}}>ANALYST NOTES: </strong>
+          {data.investigation_notes}
+        </div>
+      )}
+
+      {data.recommended_actions?.length>0 && (
+        <div>
+          <div className="ctitle">Recommended Actions</div>
+          {data.recommended_actions.map((a,i)=>(
+            <div key={i} style={{display:"flex",gap:8,padding:"5px 0",fontSize:12}}>
+              <span style={{color:"var(--safe)",flexShrink:0}}>→</span><span>{a}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── SCAM PSYCHOLOGY REPORT ───────────────────────── */
+function PsychologyReport({ data }) {
+  if (!data?.scammer_objective) return null;
+  return (
+    <div className="card">
+      <div className="ctitle">Scam Psychology Report — How Your Mind Was Targeted</div>
+      <div className="psych-grid">
+        {[
+          ["SCAMMER OBJECTIVE", data.scammer_objective],
+          ["PRIMARY STRATEGY", data.primary_strategy],
+          ["MANIPULATION STYLE", data.manipulation_style],
+          ["VULNERABILITY FACTOR", data.vulnerability_factors],
+        ].map(([l,v],i)=>v&&(
+          <div key={i} className="psych-card">
+            <div className="psych-label">{l}</div>
+            <div className="psych-value">{v}</div>
+          </div>
+        ))}
+      </div>
+
+      {data.cognitive_biases_exploited?.length>0 && (
+        <div style={{marginBottom:12}}>
+          <div className="ctitle">Cognitive Biases Exploited</div>
+          {data.cognitive_biases_exploited.map((b,i)=>(
+            <div key={i} className="bias-item">
+              <div className="bias-name">{b.bias}</div>
+              <div>{b.how_used}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {data.why_it_works && (
+        <div className="rbox">
+          <strong style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--accent4)"}}>WHY IT WORKS: </strong>
+          {data.why_it_works}
+        </div>
+      )}
+
+      {data.counter_psychology && (
+        <div className="counter-box">
+          <strong style={{color:"var(--safe)"}}>🛡 Counter-Strategy: </strong>
+          {data.counter_psychology}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── VICTIM RISK PROFILE ──────────────────────────── */
+function VictimRiskProfile({ data }) {
+  if (!data?.primary_targets) return null;
+  return (
+    <div className="card">
+      <div className="ctitle">Victim Risk Profile — Who Is Most Vulnerable?</div>
+      <div style={{marginBottom:14}}>
+        {data.primary_targets?.map((t,i)=>(
+          <div key={i} className="risk-target">
+            <div className={`rt-score ${t.vulnerability_score>=8?"rt-h":"rt-m"}`}>{t.vulnerability_score}/10</div>
+            <div>
+              <div className="rt-group">{t.group}</div>
+              <div className="rt-reason">{t.reason}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {data.demographic_breakdown && (
+        <div style={{marginBottom:12}}>
+          <div className="ctitle">Demographic Breakdown</div>
+          <div className="demo-grid">
+            {[
+              ["AGE AT RISK", data.demographic_breakdown.age_most_at_risk],
+              ["GENDER PATTERN", data.demographic_breakdown.gender_pattern],
+              ["GEOGRAPHY", data.demographic_breakdown.geography],
+              ["EDUCATION", data.demographic_breakdown.education_pattern],
+            ].map(([l,v],i)=>v&&(
+              <div key={i} className="demo-item">
+                <div className="demo-label">{l}</div>
+                <div className="demo-val">{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {data.why_these_targets && (
+        <div className="rbox" style={{borderLeftColor:"var(--sus)"}}>
+          {data.why_these_targets}
+        </div>
+      )}
+
+      {data.ncrb_data_note && (
+        <div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",marginTop:10,padding:"8px 11px",background:"var(--surface2)",borderRadius:6}}>
+          📊 {data.ncrb_data_note}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── SEVERITY BANNER ──────────────────────────────── */
+function SeverityBanner({ severity }) {
+  if (!severity?.level) return null;
+  return (
+    <div style={{background:severity.bg,border:`1px solid ${severity.border}`,borderRadius:10,padding:"13px 18px",marginBottom:14,display:"flex",alignItems:"flex-start",gap:12}}>
+      <span style={{fontSize:22,flexShrink:0}}>{severity.icon}</span>
+      <div style={{flex:1}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}>
+          <span style={{fontFamily:"var(--mono)",fontSize:13,fontWeight:700,color:severity.color}}>{severity.label} SEVERITY</span>
+          {severity.financial_risk && <span style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",padding:"2px 7px",background:"var(--surface2)",borderRadius:4}}>{severity.financial_risk}</span>}
+        </div>
+        <div style={{fontSize:12,color:"var(--muted)",marginBottom:6}}>{severity.description}</div>
+        {severity.factors?.length>0 && (
+          <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+            {severity.factors.map((f,i)=>(
+              <span key={i} style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 8px",background:"rgba(255,255,255,.05)",borderRadius:4,color:"var(--text)"}}>{f}</span>
+            ))}
+          </div>
+        )}
+      </div>
+      <div style={{fontFamily:"var(--mono)",fontSize:10,color:severity.color,fontWeight:700,flexShrink:0,padding:"4px 10px",background:severity.bg,border:`1px solid ${severity.border}`,borderRadius:6}}>
+        {severity.action?.split('.')[0]}
+      </div>
+    </div>
+  );
+}
+
+/* ── ADVERSARIAL PANEL ────────────────────────────── */
+function AdversarialPanel({ data }) {
+  if (!data?.is_adversarial) return null;
+  return (
+    <div style={{background:"rgba(255,184,0,.07)",border:"1px solid rgba(255,184,0,.3)",borderRadius:10,padding:"13px 16px",marginBottom:14,animation:"si .3s ease"}}>
+      <div style={{fontFamily:"var(--mono)",fontSize:11,fontWeight:700,color:"var(--sus)",marginBottom:7,display:"flex",alignItems:"center",gap:7}}>
+        ⚡ ADVERSARIAL OBFUSCATION DETECTED
+        <span style={{padding:"2px 8px",background:"rgba(255,184,0,.15)",borderRadius:100,fontSize:9}}>{data.severity} RISK</span>
+      </div>
+      <div style={{fontSize:12,color:"var(--muted)",marginBottom:8}}>
+        Scammer used text obfuscation to evade spam filters. Message was normalized before analysis.
+      </div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:8}}>
+        {data.attack_types?.map((t,i)=>(
+          <span key={i} style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 9px",background:"rgba(255,184,0,.12)",border:"1px solid rgba(255,184,0,.2)",borderRadius:100,color:"var(--sus)"}}>⚡ {t}</span>
+        ))}
+      </div>
+      {data.text_changed && (
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+          <div style={{background:"var(--surface2)",borderRadius:7,padding:"8px 10px"}}>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--scam)",marginBottom:3}}>ORIGINAL (obfuscated)</div>
+            <div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",wordBreak:"break-all"}}>{data.original_text?.substring(0,80)}</div>
+          </div>
+          <div style={{background:"var(--surface2)",borderRadius:7,padding:"8px 10px"}}>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--safe)",marginBottom:3}}>NORMALIZED (analyzed)</div>
+            <div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",wordBreak:"break-all"}}>{data.normalized_text?.substring(0,80)}</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── SCAM DNA CARD ────────────────────────────────── */
+function ScamDNA({ data }) {
+  if (!data) return null;
+  const matchColor = data.match_level==="STRONG"?"var(--scam)":data.match_level==="MODERATE"?"var(--sus)":"var(--safe)";
+  return (
+    <div className="card">
+      <div className="ctitle">Scam DNA — Family Match</div>
+      <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:12}}>
+        <div style={{textAlign:"center"}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:28,fontWeight:700,color:matchColor}}>{data.match_pct}%</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)"}}>MATCH</div>
+        </div>
+        <div style={{flex:1}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",marginBottom:3}}>CLOSEST FAMILY</div>
+          <div style={{fontSize:15,fontWeight:700,marginBottom:3}}>{data.family_display}</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 8px",background:`rgba(255,56,96,.1)`,border:"1px solid rgba(255,56,96,.2)",borderRadius:100,display:"inline-block",color:matchColor}}>{data.match_level} MATCH</div>
+        </div>
+      </div>
+      {data.dominant_traits?.length>0 && (
+        <div style={{marginBottom:10}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",letterSpacing:".1em",marginBottom:5}}>DOMINANT DNA TRAITS</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+            {data.dominant_traits.map((t,i)=>(
+              <span key={i} style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 9px",background:"rgba(255,56,96,.08)",border:"1px solid rgba(255,56,96,.15)",borderRadius:100,color:"var(--scam)"}}>{t}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",fontStyle:"italic"}}>
+        Source: {data.source}
+      </div>
+    </div>
+  );
+}
+
+/* ── EVIDENCE STRENGTH METER ──────────────────────── */
+function EvidenceStrengthMeter({ signals, adversarial }) {
+  if (!signals) return null;
+
+  function strength(val) {
+    if (val >= 0.70) return { label:"STRONG", color:"var(--scam)", bg:"rgba(255,56,96,.1)" };
+    if (val >= 0.40) return { label:"MEDIUM", color:"var(--sus)", bg:"rgba(255,184,0,.1)" };
+    return { label:"WEAK", color:"var(--safe)", bg:"rgba(0,255,136,.1)" };
+  }
+
+  const sources = [
+    { name:"ML CLASSIFIER", value: signals.ml_classifier||0, desc:"TF-IDF pattern matching against 89 labeled examples" },
+    { name:"SEMANTIC MATCH", value: signals.semantic_similarity||0, desc:"Vector similarity against 44 real scam patterns" },
+    { name:"LLM REASONING", value: signals.groq_available ? signals.llm_analysis||0 : null, desc:"Groq Llama 3.1 contextual analysis" },
+    { name:"BEHAVIORAL", value:(signals.behavioral_score||0)/10, desc:"6-dimension psychological manipulation scoring" },
+  ];
+  if (adversarial?.is_adversarial) {
+    sources.push({ name:"ADVERSARIAL", value:0.85, desc:"Obfuscation detected — scammer hiding intent" });
+  }
+
+  return (
+    <div className="card">
+      <div className="ctitle">Evidence Strength Meter</div>
+      {sources.map((s,i)=>{
+        if (s.value === null) return (
+          <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid var(--border)"}}>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",width:110,flexShrink:0}}>{s.name}</div>
+            <div style={{flex:1}}>
+              <div style={{height:3,background:"var(--border)",borderRadius:2}}/>
+              <div style={{fontSize:10,color:"var(--muted)",marginTop:3}}>{s.desc}</div>
+            </div>
+            <span style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 7px",background:"rgba(139,148,158,.1)",borderRadius:100,color:"var(--muted)",flexShrink:0}}>N/A</span>
+          </div>
+        );
+        const st = strength(s.value);
+        return (
+          <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:i<sources.length-1?"1px solid var(--border)":"none"}}>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",width:110,flexShrink:0}}>{s.name}</div>
+            <div style={{flex:1}}>
+              <div style={{height:3,background:"var(--border)",borderRadius:2,overflow:"hidden"}}>
+                <div style={{height:"100%",width:`${Math.round(s.value*100)}%`,background:st.color,borderRadius:2,transition:"width .5s ease"}}/>
+              </div>
+              <div style={{fontSize:10,color:"var(--muted)",marginTop:3}}>{s.desc}</div>
+            </div>
+            <span style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 7px",background:st.bg,borderRadius:100,color:st.color,flexShrink:0,fontWeight:700}}>{st.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── UNIFIED THREAT TIMELINE ──────────────────────── */
+function UnifiedThreatTimeline({ behavioral, scamType, simulation }) {
+  if (!behavioral || !scamType) return null;
+
+  // Build timeline from current analysis — no fake data
+  const isDA = behavioral?.digital_arrest?.is_digital_arrest;
+  const tactics = behavioral?.tactics_detected || [];
+  const hasPayment = tactics.some(t=>t.includes("Payment"));
+  const hasAuthority = tactics.some(t=>t.includes("Authority"));
+  const hasUrgency = tactics.some(t=>t.includes("Urgency"));
+  const hasFear = tactics.some(t=>t.includes("Fear"));
+
+  const steps = [];
+
+  // Step 1 always: Initial contact
+  steps.push({
+    icon:"💬",
+    phase:"INITIAL CONTACT",
+    event: isDA ? "Authority call claiming illegal activity" : "Suspicious message received",
+    detail: isDA ? "TRAI/CBI/NCB impersonation, creates immediate fear" : "Unsolicited contact via WhatsApp/SMS",
+    color:"var(--sus)"
+  });
+
+  // Step 2: Escalation based on tactics
+  if (hasAuthority || isDA) {
+    steps.push({
+      icon:"👮",
+      phase:"AUTHORITY ESCALATION",
+      event: isDA ? "Transfer to fake CBI/NCB officer" : "Official-sounding identity claimed",
+      detail:"Institutional impersonation to establish credibility and override victim's skepticism",
+      color:"var(--sus)"
+    });
+  }
+
+  // Step 3: Isolation/Fear
+  if (hasFear || isDA) {
+    steps.push({
+      icon:"🔒",
+      phase:"ISOLATION & FEAR",
+      event: isDA ? "Digital arrest — stay on call, tell no one" : "Threat of consequences if not complied",
+      detail:"Victim isolated from support network, fear prevents rational decision-making",
+      color:"var(--scam)"
+    });
+  }
+
+  // Step 4: Urgency
+  if (hasUrgency) {
+    steps.push({
+      icon:"⏱",
+      phase:"ARTIFICIAL URGENCY",
+      event:"Time pressure applied — act now or face consequences",
+      detail:"Deadline prevents verification. Urgency shuts down prefrontal cortex decision-making.",
+      color:"var(--scam)"
+    });
+  }
+
+  // Step 5: Payment always last
+  if (hasPayment || steps.length >= 2) {
+    steps.push({
+      icon:"💸",
+      phase:"EXTRACTION",
+      event: isDA ? "Transfer to fake RBI escrow account" : "Payment/fee/OTP demanded",
+      detail: simulation?.average_loss
+        ? `Typical loss: ${simulation.average_loss}`
+        : "Financial extraction — the ultimate goal of the operation",
+      color:"var(--scam)"
+    });
+  }
+
+  if (steps.length < 2) return null;
+
+  return (
+    <div className="card">
+      <div className="ctitle">Unified Threat Timeline — Current Incident</div>
+      <div style={{fontSize:11,color:"var(--muted)",marginBottom:14,fontStyle:"italic"}}>
+        Generated from live analysis — not historical data
+      </div>
+      {steps.map((s,i)=>(
+        <div key={i}>
+          <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+            <div style={{display:"flex",flexDirection:"column",alignItems:"center",flexShrink:0}}>
+              <div style={{width:32,height:32,borderRadius:8,background:`rgba(255,56,96,.1)`,border:`1px solid rgba(255,56,96,.25)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>{s.icon}</div>
+              {i<steps.length-1 && <div style={{width:1,height:16,background:"rgba(255,56,96,.2)",marginTop:3}}/>}
+            </div>
+            <div style={{flex:1,paddingBottom:i<steps.length-1?8:0}}>
+              <div style={{fontFamily:"var(--mono)",fontSize:9,color:s.color,letterSpacing:".1em",marginBottom:2}}>{s.phase}</div>
+              <div style={{fontSize:12,fontWeight:700,marginBottom:2}}>{s.event}</div>
+              <div style={{fontSize:11,color:"var(--muted)"}}>{s.detail}</div>
+            </div>
+          </div>
+        </div>
+      ))}
+      <div style={{marginTop:14,background:"rgba(0,255,136,.05)",border:"1px solid rgba(0,255,136,.15)",borderRadius:8,padding:"9px 12px",fontSize:11,color:"var(--safe)"}}>
+        ✓ <strong>Break the chain at step 1:</strong> Hang up / ignore / delete. Every subsequent step becomes harder to escape.
+      </div>
+    </div>
+  );
+}
+
+function MessageAnalyzer() {
+  const [text,setText]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [result,setResult]=useState(null);
+  const [error,setError]=useState(null);
+
+  const examples=[
+    "Congratulations! You have been selected for a WFH job at Google. Earn ₹50,000/month. No experience required. Pay ₹500 registration fee. Reply YES.",
+    "Your SBI account KYC is expired. Update immediately or account blocked in 24 hours: sbi-kyc-update.xyz/verify",
+    "CBI officer speaking. Your Aadhaar is linked to money laundering. You are under digital arrest. Do not tell anyone. Cooperate on Skype immediately."
+  ];
+
+  async function analyze() {
+    if (!text.trim()) return;
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const res=await fetch(`${API}/analyze/message`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      setResult(await res.json());
+    } catch(e){setError(e.message);}
+    setLoading(false);
+  }
+
+  return (
+    <div>
+      <div className="card">
+        <div className="ctitle">Paste Suspicious Message</div>
+        <textarea className="textarea" value={text} onChange={e=>setText(e.target.value)}
+          placeholder="Paste any suspicious WhatsApp message, SMS, email, or job offer..." rows={5}/>
+        <div style={{display:"flex",gap:7,flexWrap:"wrap",marginTop:9}}>
+          {examples.map((ex,i)=><button key={i} className="btn btn-g" onClick={()=>setText(ex)}>Example {i+1}</button>)}
+        </div>
+        <div className="row">
+          <button className="btn btn-p" onClick={analyze} disabled={loading||!text.trim()}>
+            {loading?"⏳ Analyzing...":"⚡ Analyze Now"}
+          </button>
+          {result&&<button className="btn btn-g" onClick={()=>{setResult(null);setText("");}}>Clear</button>}
+          {result&&<button className="btn btn-b" onClick={()=>exportPDF(result,text)}>📄 Export PDF</button>}
+        </div>
+      </div>
+
+      {error&&<div className="card" style={{borderColor:"rgba(255,56,96,.3)"}}>
+        <span style={{color:"var(--scam)",fontFamily:"var(--mono)",fontSize:12}}>⛔ {error}</span>
+      </div>}
+
+      {loading&&<AnalysisSkeleton/>}
+
+      {result&&!loading&&(
+        <>
+          <DigitalArrestBanner data={result.behavioral?.digital_arrest}/>
+          <SeverityBanner severity={result.severity}/>
+          <AdversarialPanel data={result.adversarial}/>
+          <VerdictBanner verdict={result.verdict} confidence={result.ensemble_confidence}/>
+          <div className="two-col">
+            <div>
+              <div className="card">
+                <div className="ctitle">AI Reasoning</div>
+                <div className="rbox">{result.reasoning}</div>
+                {result.scam_type&&<div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--sus)"}}>
+                  Category: {result.scam_type.replace(/_/g," ").toUpperCase()}
+                </div>}
+                {!result.signals?.groq_available&&<div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--sus)",marginTop:7}}>
+                  ⚠ Groq unavailable — using ML + pattern analysis
+                </div>}
+              </div>
+              <div className="card" style={{marginTop:14}}>
+                <div className="ctitle">3-Signal Ensemble</div>
+                <div className="sg">
+                  <SigBar label="ML CLASSIFIER" value={result.signals?.ml_classifier||0}/>
+                  <SigBar label="SEMANTIC MATCH" value={result.signals?.semantic_similarity||0}/>
+                  <SigBar label="LLM ANALYSIS" value={result.signals?.llm_analysis||0}/>
+                  <SigBar label="BEHAVIORAL" value={(result.signals?.behavioral_score||0)/10}/>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="card">
+                <div className="ctitle">Manipulation Fingerprint</div>
+                <Radar6 data={result.behavioral?.radar_data}/>
+                <div style={{display:"flex",flexWrap:"wrap",marginTop:7}}>
+                  {result.behavioral?.tactics_detected?.length>0
+                    ?result.behavioral.tactics_detected.map((t,i)=>(
+                        <span key={i} className={`tactic ${t.includes("DIGITAL ARREST")?"t-arrest":""}`}>
+                          {t.includes("DIGITAL ARREST")?"🚨":"⚠"} {t}
+                        </span>
+                      ))
+                    :<span className="tactic t-safe">✓ No manipulation detected</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+          <EvidenceStrengthMeter signals={result.signals} adversarial={result.adversarial}/>
+          <div className="two-col">
+            <ScamDNA data={result.scam_dna}/>
+            <UnifiedThreatTimeline behavioral={result.behavioral} scamType={result.scam_type} simulation={result.simulation}/>
+          </div>
+          {result.mutation&&<MutationView mutation={result.mutation}/>}
+          <AIDebatePanel signals={result.signals} behavioral={result.behavioral} verdict={result.verdict} confidence={result.ensemble_confidence}/>
+          <ScamSimulator simulation={result.simulation}/>
+          <CaseInvestigator data={result.case_investigation}/>
+          <div className="two-col">
+            <PsychologyReport data={result.psychology_report}/>
+            <VictimRiskProfile data={result.victim_risk}/>
+          </div>
+          {result.similar_scams?.length>0&&(
+            <div className="card">
+              <div className="ctitle">Similar Scams in Database ({result.similar_scams.length})</div>
+              {result.similar_scams.map((s,i)=>(
+                <div key={i} className="sim">
+                  <div className="sim-c">{s.category?.replace(/_/g," ").toUpperCase()}</div>
+                  <div className="sim-t">{s.text}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",textAlign:"right",marginTop:7}}>
+            Report ID: {result.report_id} · Added to community database
+          </div>
+        </>
+      )}
+      <div style={{marginTop:22}}><HowItWorks/></div>
+    </div>
+  );
+}
+
+/* ── URL CHECKER ──────────────────────────────────── */
+function URLChecker() {
+  const [url,setUrl]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [result,setResult]=useState(null);
+
+  async function check() {
+    if (!url.trim()) return;
+    setLoading(true);
+    try {
+      const res=await fetch(`${API}/url/check`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
+      setResult(await res.json());
+    } catch(e){console.error(e);}
+    setLoading(false);
+  }
+
+  const rc=result?.risk_score>=70?"rh":result?.risk_score>=40?"rmid":"rl";
+  const vc=result?.verdict==="DANGEROUS"?"var(--scam)":result?.verdict==="SUSPICIOUS"?"var(--sus)":"var(--safe)";
+
+  return (
+    <div>
+      <div className="card">
+        <div className="ctitle">Check a Suspicious URL</div>
+        <input className="input" value={url} onChange={e=>setUrl(e.target.value)}
+          placeholder="Paste URL (e.g. sbi-kyc-update.xyz/verify)" onKeyDown={e=>e.key==="Enter"&&check()}/>
+        <div style={{display:"flex",gap:7,flexWrap:"wrap",marginTop:9}}>
+          {["sbi-kyc-update.xyz/verify","bit.ly/free-iphone15","amazon-lucky-draw.tk/claim"].map((ex,i)=>(
+            <button key={i} className="btn btn-g" onClick={()=>setUrl(ex)}>{ex.split("/")[0]}</button>
+          ))}
+        </div>
+        <div className="row">
+          <button className="btn btn-p" onClick={check} disabled={loading||!url.trim()}>
+            {loading?"⏳ Scanning...":"🔍 Scan URL"}
+          </button>
+        </div>
+      </div>
+      {loading&&<div className="card"><Sk h={28} mb={11}/><Sk h={6} r={3} mb={14}/><Sk h={110}/></div>}
+      {result&&!loading&&(
+        <div className="two-col">
+          <div className="card">
+            <div className="ctitle">Risk Assessment</div>
+            <div style={{fontSize:24,fontFamily:"var(--mono)",fontWeight:700,color:vc,marginBottom:11}}>{result.verdict}</div>
+            <div className="rm"><div className={`rf ${rc}`} style={{width:`${result.risk_score}%`}}/></div>
+            <div style={{fontFamily:"var(--mono)",fontSize:11,color:"var(--muted)",marginBottom:13}}>Risk Score: {result.risk_score}/100</div>
+            {result.reasons?.map((r,i)=><div key={i} className="flag"><span className="fd">●</span><span>{r}</span></div>)}
+            {!result.reasons?.length&&<div className="flag"><span style={{color:"var(--safe)"}}>✓</span><span>No risk factors detected</span></div>}
+          </div>
+          <div className="card">
+            <div className="ctitle">URL Features</div>
+            {[["HTTPS Encrypted",result.features?.has_https,true],
+              ["IP Address URL",result.features?.is_ip_address,false],
+              ["Suspicious TLD",result.features?.has_suspicious_tld,false],
+              ["URL Shortener",result.features?.has_url_shortener,false]
+            ].map(([l,v,g],i)=>(
+              <div key={i} className="fr"><span>{l}</span><span className={v===g?"chk":"crs"}>{v?"✓ Yes":"✗ No"}</span></div>
+            ))}
+            {result.whois?.available&&<>
+              <div className="fr"><span>Domain Age</span><span className={result.whois.domain_age_days<90?"wrn":"chk"}>{result.whois.domain_age_days} days</span></div>
+              <div className="fr"><span>Registrar</span><span style={{color:"var(--muted)",fontSize:10}}>{result.whois.registrar}</span></div>
+            </>}
+            {result.virustotal?.available&&(
+              <div className="fr"><span>VirusTotal</span>
+                <span className={result.virustotal.malicious>0?"crs":"chk"}>{result.virustotal.malicious} flagged / {result.virustotal.total_engines}</span></div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── UPI CHECKER ──────────────────────────────────── */
+function UPIChecker() {
+  const [desc,setDesc]=useState("");
+  const [amount,setAmount]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [result,setResult]=useState(null);
+
+  async function check() {
+    if (!desc.trim()) return;
+    setLoading(true);
+    try {
+      const res=await fetch(`${API}/upi/check`,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({description:desc,amount:amount?parseFloat(amount):null})});
+      setResult(await res.json());
+    } catch(e){console.error(e);}
+    setLoading(false);
+  }
+
+  return (
+    <div>
+      <div className="card">
+        <div className="ctitle">Describe the UPI Request</div>
+        <textarea className="textarea" value={desc} onChange={e=>setDesc(e.target.value)}
+          placeholder="Describe what's happening. E.g: Someone asked me to scan QR code to receive a refund..." rows={4}/>
+        <input className="input" style={{marginTop:9}} type="number" value={amount}
+          onChange={e=>setAmount(e.target.value)} placeholder="Amount involved (optional, ₹)"/>
+        <div style={{display:"flex",gap:7,flexWrap:"wrap",marginTop:9}}>
+          {["Someone asked me to scan a QR code to receive my refund from Amazon",
+            "SBI customer care asked me to pay ₹5 to verify my account then receive ₹50,000",
+            "Got UPI collect request saying it is lottery prize from unknown number"
+          ].map((ex,i)=><button key={i} className="btn btn-g" onClick={()=>setDesc(ex)}>Example {i+1}</button>)}
+        </div>
+        <div className="row">
+          <button className="btn btn-p" onClick={check} disabled={loading||!desc.trim()}>
+            {loading?"⏳ Checking...":"💸 Check UPI Request"}
+          </button>
+        </div>
+      </div>
+      {loading&&<div className="card"><Sk h={26} w="28%" mb={14}/><Sk h={58} mb={9}/><Sk h={95}/></div>}
+      {result&&!loading&&(
+        <div className="card" style={{borderColor:result.is_fraud?"rgba(255,56,96,.3)":"rgba(0,255,136,.3)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:13}}>
+            <div style={{fontSize:19,fontFamily:"var(--mono)",fontWeight:700,color:result.is_fraud?"var(--scam)":"var(--safe)"}}>{result.verdict}</div>
+            <div style={{fontFamily:"var(--mono)",fontSize:11,color:result.safe_to_pay?"var(--safe)":"var(--scam)"}}>
+              {result.safe_to_pay?"✓ Safe to proceed":"⛔ Do NOT pay"}
+            </div>
+          </div>
+          <div className="rbox">{result.explanation}</div>
+          {result.amount_flagged&&<div style={{color:"var(--sus)",fontFamily:"var(--mono)",fontSize:10,marginBottom:9}}>⚠ High amount flagged (above ₹50,000)</div>}
+          {result.red_flags?.length>0&&<>
+            <div className="ctitle">Red Flags</div>
+            {result.red_flags.map((f,i)=><div key={i} className="flag"><span className="fd">●</span><span>{f}</span></div>)}
+          </>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── AUDIO CHECKER ────────────────────────────────── */
+function AudioChecker() {
+  const [file,setFile]=useState(null);
+  const [loading,setLoading]=useState(false);
+  const [result,setResult]=useState(null);
+  const [drag,setDrag]=useState(false);
+
+  async function analyze() {
+    if (!file) return;
+    setLoading(true);
+    const form=new FormData(); form.append("file",file);
+    try {
+      const res=await fetch(`${API}/audio/detect`,{method:"POST",body:form});
+      setResult(await res.json());
+    } catch(e){console.error(e);}
+    setLoading(false);
+  }
+
+  const rc=result?.risk_score>=60?"var(--scam)":result?.risk_score>=35?"var(--sus)":"var(--safe)";
+
+  return (
+    <div>
+      <div className="card">
+        <div className="ctitle">Upload Suspicious Voice Recording</div>
+        <div onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)}
+          onDrop={e=>{e.preventDefault();setDrag(false);setFile(e.dataTransfer.files[0]);}}
+          onClick={()=>document.getElementById("aud").click()}
+          style={{border:`2px dashed ${drag?"var(--accent)":"var(--border)"}`,borderRadius:10,
+            padding:"34px 18px",textAlign:"center",cursor:"pointer",transition:"all .2s",
+            background:drag?"rgba(0,255,136,.03)":"transparent"}}>
+          <div style={{fontSize:26,marginBottom:9}}>🎤</div>
+          <div style={{color:"var(--muted)",fontSize:12}}>{file?file.name:"Drop WAV file here or click to browse"}</div>
+          <div style={{color:"var(--muted)",fontSize:10,marginTop:4,fontFamily:"var(--mono)"}}>WAV format · Max 10MB</div>
+        </div>
+        <input id="aud" type="file" accept=".wav,.mp3" style={{display:"none"}} onChange={e=>setFile(e.target.files[0])}/>
+        <div className="row">
+          <button className="btn btn-p" onClick={analyze} disabled={loading||!file}>
+            {loading?"⏳ Analyzing...":"🔊 Detect Deepfake"}
+          </button>
+        </div>
+      </div>
+      {loading&&<div className="card"><Sk h={26} w="33%" mb={13}/><Sk h={6} r={3} mb={13}/><Sk h={130}/></div>}
+      {result&&!loading&&(
+        <div className="card">
+          <div style={{fontSize:19,fontFamily:"var(--mono)",fontWeight:700,color:rc,marginBottom:13}}>{result.verdict}</div>
+          <div className="rm"><div className={`rf ${result.risk_score>=60?"rh":result.risk_score>=35?"rmid":"rl"}`} style={{width:`${result.risk_score}%`}}/></div>
+          <div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",marginBottom:13}}>AI Risk Score: {result.risk_score}/100</div>
+          {result.indicators?.map((ind,i)=><div key={i} className="flag"><span className="fd">●</span><span>{ind}</span></div>)}
+          {result.audio_stats&&<div style={{marginTop:13}}>
+            <div className="ctitle">Audio Statistics</div>
+            {Object.entries(result.audio_stats).map(([k,v])=>(
+              <div key={k} className="fr">
+                <span style={{fontFamily:"var(--mono)",fontSize:9}}>{k.replace(/_/g," ").toUpperCase()}</span>
+                <span style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)"}}>{v}</span>
+              </div>
+            ))}
+          </div>}
+          {result.note&&<div style={{marginTop:13,fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",fontStyle:"italic"}}>Note: {result.note}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── SCAM PLAYBOOKS ───────────────────────────────── */
+const PLAYBOOKS=[
+  {icon:"🚨",title:"Digital Arrest Scam",cat:"CRITICAL — Most Dangerous in India",
+   how:["Caller impersonates CBI/NCB/ED/TRAI officer","Claims your Aadhaar/parcel/account linked to crime","Puts you under 'digital arrest' via Skype/video call","Demands money to clear your name and avoid physical arrest"],
+   red:["No government agency arrests via phone or video","'Don't tell your family' — classic isolation tactic","Urgency: warrant issued in 2 hours","Money demanded to 'safe RBI account'"],
+   act:["Hang up immediately","Call 1930 (Cybercrime Helpline)","Tell family members immediately","Report at cybercrime.gov.in"]},
+  {icon:"💼",title:"Fake Job Offer Scam",cat:"Common — Fresh Graduates Targeted",
+   how:["Offer via WhatsApp from unknown number","Promises high salary, WFH, no experience needed","Asks registration fee / security deposit","Disappears after payment or demands more"],
+   red:["Any job requiring upfront payment","Salary too high for entry level (₹50k+ work from home)","Interview only on WhatsApp","No verifiable company website"],
+   act:["Never pay any fee for a job","Verify company on mca.gov.in","Check LinkedIn for the recruiter","Report to cybercrime.gov.in"]},
+  {icon:"🏦",title:"KYC / Bank Fraud",cat:"High Volume — All Age Groups",
+   how:["SMS claims KYC expired or account blocked","Fake link or number to update details","Asks for OTP, card details, Aadhaar","Account drained after details shared"],
+   red:["Banks NEVER ask for OTP or password","Legitimate KYC done at branch or official app","Link domain is NOT the official bank site","Urgency: account blocked in 24 hours"],
+   act:["Never click links in such messages","Call bank on number printed on your card","Visit branch directly for KYC","Report to bank fraud helpline immediately"]},
+  {icon:"💸",title:"UPI Collect Request Scam",cat:"Growing — All Ages",
+   how:["Scammer sends UPI collect request to your number","Claims it's for refund or prize","You enter PIN to 'approve receiving'","PIN approval actually SENDS money to scammer"],
+   red:["Entering PIN on collect request SENDS money — always","Real refunds arrive without you doing anything","Unknown UPI IDs sending collect requests","'Approve to receive' is always false"],
+   act:["Reject all collect requests from unknown IDs","Never enter PIN for incoming payment","Call company directly to verify refund","Report to bank and cybercrime.gov.in"]},
+];
+
+function ScamPlaybooks() {
+  const [open,setOpen]=useState(null);
+  return (
+    <div>
+      <div style={{marginBottom:18,fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",lineHeight:1.6}}>
+        Understand how each scam works, spot red flags, and know exactly what to do.
+      </div>
+      {PLAYBOOKS.map((pb,i)=>(
+        <div key={i} className="pb-card">
+          <div className="pb-hdr" onClick={()=>setOpen(open===i?null:i)}>
+            <span className="pb-icon">{pb.icon}</span>
+            <div><div className="pb-title">{pb.title}</div><div className="pb-cat">{pb.cat}</div></div>
+            <span style={{marginLeft:"auto",color:"var(--muted)",fontSize:16}}>{open===i?"−":"+"}</span>
+          </div>
+          {open===i&&(
+            <div>
+              <div className="pbs"><div className="pbst">How It Works</div>{pb.how.map((s,j)=><div key={j} className="pb-step">{s}</div>)}</div>
+              <div className="pbs" style={{marginTop:9}}><div className="pbst">Red Flags</div>{pb.red.map((r,j)=><div key={j} className="pb-red">{r}</div>)}</div>
+              <div className="pbs" style={{marginTop:9}}><div className="pbst">What To Do</div>{pb.act.map((a,j)=><span key={j} className="pb-act">✓ {a}</span>)}</div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ── GOLDEN HOUR TOOLKIT ──────────────────────────── */
+function GoldenHour() {
+  const [scamType,setScamType]=useState("job_scam");
+  const [amount,setAmount]=useState("");
+  const [desc,setDesc]=useState("");
+  const [upiId,setUpiId]=useState("");
+  const [copied,setCopied]=useState(false);
+
+  const now=new Date().toLocaleString("en-IN");
+  const report=`CYBERCRIME INCIDENT REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+Date & Time  : ${now}
+Scam Type    : ${scamType.replace(/_/g," ").toUpperCase()}
+Amount Lost  : ₹${amount||"Not specified"}
+Scammer ID   : ${upiId||"Not specified"}
+Description  : ${desc||"Not provided"}
+
+STEPS TAKEN:
+□ Called 1930 (Cybercrime Helpline)
+□ Reported on cybercrime.gov.in
+□ Informed bank to freeze transactions
+□ Preserved all screenshots/messages
+
+Spectus | cybercrime.gov.in | 1930`;
+
+  function copy() {
+    navigator.clipboard.writeText(report);
+    setCopied(true); setTimeout(()=>setCopied(false),2000);
+  }
+
+  return (
+    <div>
+      <div className="em-card">
+        <div className="em-title">🚨 You Have 60 Minutes to Freeze Stolen Funds</div>
+        <div className="em-sub">Banks can reverse UPI fraud if reported within the golden hour. Act immediately.</div>
+        <a href="tel:1930" className="em-action">
+          <span className="em-icon">📞</span>
+          <div><div className="em-at">Call 1930 — National Cybercrime Helpline</div>
+            <div className="em-as">24/7 · Free · Can freeze transactions immediately</div></div>
+          <button className="em-btn">CALL NOW</button>
+        </a>
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="em-action">
+          <span className="em-icon">🌐</span>
+          <div><div className="em-at">File Report on cybercrime.gov.in</div>
+            <div className="em-as">Official NCRP portal · Submit evidence · Track complaint</div></div>
+          <button className="em-btn">OPEN</button>
+        </a>
+      </div>
+
+      <div className="card">
+        <div className="ctitle">Auto-Generate Incident Report</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:9}}>
+          <div>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",marginBottom:5}}>SCAM TYPE</div>
+            <select className="input" value={scamType} onChange={e=>setScamType(e.target.value)}
+              style={{background:"var(--surface2)",color:"var(--text)"}}>
+              <option value="job_scam">Fake Job Offer</option>
+              <option value="kyc_scam">KYC / Bank Fraud</option>
+              <option value="digital_arrest_scam">Digital Arrest</option>
+              <option value="upi_fraud">UPI Fraud</option>
+              <option value="lottery_scam">Lottery / Prize Scam</option>
+              <option value="investment_scam">Investment Fraud</option>
+              <option value="delivery_scam">Delivery / Customs</option>
+            </select>
+          </div>
+          <div>
+            <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",marginBottom:5}}>AMOUNT LOST (₹)</div>
+            <input className="input" type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="e.g. 5000"/>
+          </div>
+        </div>
+        <div style={{marginBottom:9}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",marginBottom:5}}>SCAMMER UPI ID / PHONE / ACCOUNT</div>
+          <input className="input" value={upiId} onChange={e=>setUpiId(e.target.value)} placeholder="e.g. scammer@paytm or 9876543210"/>
+        </div>
+        <div style={{marginBottom:9}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",marginBottom:5}}>BRIEF DESCRIPTION</div>
+          <textarea className="textarea" style={{minHeight:65}} value={desc} onChange={e=>setDesc(e.target.value)}
+            placeholder="Briefly describe what happened..." rows={3}/>
+        </div>
+        <div className="rpt-box">{report}</div>
+        <button className="copy-btn" onClick={copy}>{copied?"✓ Copied!":"📋 Copy Report to Clipboard"}</button>
+        <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",marginTop:7}}>
+          Paste this into cybercrime.gov.in complaint form or share with your bank.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── COMMUNITY FEED ───────────────────────────────── */
+function CommunityFeed() {
+  const [feed,setFeed]=useState([]);
+  const [stats,setStats]=useState(null);
+  const [loading,setLoading]=useState(true);
+
+  useEffect(()=>{
+    async function load() {
+      try {
+        const [fr,sr]=await Promise.all([fetch(`${API}/community/feed`),fetch(`${API}/community/stats`)]);
+        setFeed((await fr.json()).feed||[]);
+        setStats(await sr.json());
+      } catch(e){console.error(e);}
+      setLoading(false);
+    }
+    load();
+    const iv=setInterval(load,30000);
+    return ()=>clearInterval(iv);
+  },[]);
+
+  const TC=({x,y,width,height,name,color,value})=>{
+    if(!width||!height||width<20||height<20) return null;
+    return (<g>
+      <rect x={x+1} y={y+1} width={width-2} height={height-2} fill={color||"#FF3860"} fillOpacity={0.2} rx={4}/>
+      <rect x={x+1} y={y+1} width={width-2} height={2} fill={color||"#FF3860"} fillOpacity={0.8} rx={1}/>
+      {width>55&&height>28&&<text x={x+7} y={y+17} fill={color||"#FF3860"} fontSize={8} fontFamily="Space Mono" fontWeight="700">{name?.length>14?name.slice(0,12)+"..":name}</text>}
+      {width>55&&height>40&&<text x={x+7} y={y+29} fill="#8B949E" fontSize={8} fontFamily="Space Mono">{value} report{value!==1?"s":""}</text>}
+    </g>);
+  };
+
+  return (
+    <div>
+      {loading&&<>
+        <div className="stats-grid">{[1,2,3].map(i=><Sk key={i} h={76} r={10} mb={0}/>)}</div>
+        <Sk h={210} mb={14} r={12}/><Sk h={280} r={12}/>
+      </>}
+      {!loading&&stats&&(<>
+        <div className="stats-grid">
+          <div className="stat-card"><span className="sv2">{stats.total||0}</span><div className="sl">Scams Reported</div></div>
+          <div className="stat-card"><span className="sv2" style={{color:"var(--accent4)"}}>{stats.by_type?.length||0}</span><div className="sl">Scam Categories</div></div>
+          <div className="stat-card"><span className="sv2" style={{color:"var(--sus)"}}>{feed.length}</span><div className="sl">Community Reports</div></div>
+        </div>
+
+        {stats.family_summary?.length>0&&(
+          <div className="two-col" style={{marginBottom:16}}>
+            <div className="card">
+              <div className="ctitle">Scam Family Map</div>
+              {stats.family_summary.filter(d=>d.count>0).length>0
+                ? <div style={{display:"flex",flexWrap:"wrap",gap:6,padding:"8px 0"}}>
+                    {stats.family_summary.filter(d=>d.count>0).map((d,i)=>{
+                      const colors=["#FF3860","#FFB800","#00B4FF","#00FF88","#FF6B6B","#A78BFA","#FB7185","#34D399"];
+                      const total=stats.family_summary.reduce((s,x)=>s+x.count,0);
+                      const pct=total>0?Math.round(d.count/total*100):0;
+                      const size=Math.max(60,pct*4);
+                      return(
+                        <div key={i} style={{background:`${colors[i%colors.length]}22`,border:`1px solid ${colors[i%colors.length]}44`,
+                          borderRadius:8,padding:"8px 10px",minWidth:size,flex:"1 1 auto",textAlign:"center"}}>
+                          <div style={{fontFamily:"var(--mono)",fontSize:16,fontWeight:700,color:colors[i%colors.length]}}>{d.count}</div>
+                          <div style={{fontFamily:"var(--mono)",fontSize:8,color:"var(--muted)",marginTop:2}}>{d.description?.substring(0,12)}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                :<div style={{textAlign:"center",padding:"38px 0",color:"var(--muted)",fontFamily:"var(--mono)",fontSize:11}}>Analyze scams to populate the map</div>
+              }
+            </div>
+            <div className="card">
+              <div className="ctitle">Top Categories</div>
+              <div style={{display:"flex",flexDirection:"column",gap:8,padding:"8px 0"}}>
+                {stats.family_summary.slice(0,6).map((d,i)=>{
+                  const max=Math.max(...stats.family_summary.slice(0,6).map(x=>x.count),1);
+                  const pct=Math.round(d.count/max*100);
+                  const colors=["#FF3860","#FFB800","#00B4FF","#00FF88","#FF6B6B","#A78BFA"];
+                  return(
+                    <div key={i}>
+                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
+                        <span style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)"}}>{d.description?.substring(0,20)}</span>
+                        <span style={{fontFamily:"var(--mono)",fontSize:9,color:colors[i%colors.length]}}>{d.count}</span>
+                      </div>
+                      <div style={{height:6,background:"var(--surface2)",borderRadius:3,overflow:"hidden"}}>
+                        <div style={{height:"100%",width:`${pct}%`,background:colors[i%colors.length],borderRadius:3,transition:"width .5s ease"}}/>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="card">
+          <div className="ctitle">Live Reports · Auto-refreshes every 30s</div>
+          {feed.length===0&&<div style={{color:"var(--muted)",fontSize:12,padding:"16px 0"}}>No reports yet. Analyze a scam to populate the feed!</div>}
+          {feed.map((item,i)=>(
+            <div key={item.id||i} className="fi">
+              <span className={`fb ${item.content_type==="url"?"fu":item.content_type==="upi"?"fp":"fm"}`}>
+                {item.content_type?.toUpperCase()}
+              </span>
+              <div style={{flex:1}}>
+                <div className="fpv">{item.content_preview}</div>
+                <div className="fmt">{item.scam_category?.replace(/_/g," ")} · {item.location} · {new Date(item.reported_at).toLocaleTimeString()}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </>)}
+    </div>
+  );
+}
+
+/* ── APP ──────────────────────────────────────────── */
+/* ── NEXUS CORRELATOR ─────────────────────────────── */
+/* ── WHATSAPP SIMULATOR ───────────────────────────── */
+function WhatsAppSimulator() {
+  const [messages, setMessages] = useState([
+    {
+      from:"system",
+      text:"👋 Spectus WhatsApp Bot is active. Send any suspicious message and get an instant analysis.",
+      time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+    }
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const messagesEndRef = React.useRef(null);
+
+  const EXAMPLE_SCAMS = [
+    "Congratulations! You have been selected for Google WFH job. Earn ₹50,000/month. Pay ₹500 registration fee. Reply YES.",
+    "CBI officer speaking. Your Aadhaar linked to money laundering. You are under digital arrest. Do not tell anyone. Stay on call.",
+    "Your SBI KYC expired. Update now at sbi-kyc-update.xyz or account blocked in 24 hours.",
+  ];
+
+  React.useEffect(()=>{
+    messagesEndRef.current?.scrollIntoView({behavior:"smooth"});
+  },[messages]);
+
+  function formatAnalysisAsWhatsApp(result) {
+    const verdict = result.verdict;
+    const conf = Math.round(result.ensemble_confidence * 100);
+    const icon = verdict==="SCAM"?"🚨":verdict==="SUSPICIOUS"?"⚠️":"✅";
+    const isDA = result.behavioral?.digital_arrest?.is_digital_arrest;
+
+    let text = `${icon} *SPECTUS VERDICT: ${verdict}*\n`;
+    text += `Confidence: ${conf}%\n`;
+    if (result.severity?.level) text += `Severity: ${result.severity.label}\n`;
+    text += `\n`;
+
+    if (isDA) {
+      text += `🚨 *DIGITAL ARREST SCAM DETECTED*\n`;
+      text += `This is India's most dangerous cyber fraud.\n`;
+      text += `*Hang up immediately. Call 1930.*\n\n`;
+    }
+
+    if (result.scam_type) {
+      text += `📋 Type: ${result.scam_type.replace(/_/g," ").toUpperCase()}\n`;
+    }
+
+    text += `\n💡 *Why flagged:*\n`;
+    const tactics = result.behavioral?.tactics_detected?.slice(0,3) || [];
+    tactics.forEach(t => { text += `• ${t}\n`; });
+
+    if (result.reasoning && result.reasoning !== "Pattern-based analysis performed.") {
+      text += `\n🤖 *AI Analysis:*\n${result.reasoning.substring(0,120)}...\n`;
+    }
+
+    text += `\n${result.severity?.action || "Do not engage. Report at cybercrime.gov.in"}\n`;
+    text += `\n📞 *Cybercrime Helpline: 1930*`;
+    text += `\n🌐 cybercrime.gov.in`;
+    text += `\n\n_Report ID: ${result.report_id} | Spectus v3.0_`;
+
+    return text;
+  }
+
+  async function sendMessage(text) {
+    if (!text.trim() || loading) return;
+    const userMsg = {
+      from:"user",
+      text: text.trim(),
+      time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+    };
+    setMessages(prev=>[...prev, userMsg]);
+    setInput("");
+    setLoading(true);
+
+    // Add typing indicator
+    setMessages(prev=>[...prev, {from:"typing", text:"", time:""}]);
+
+    try {
+      // POST to the same analyze endpoint — simulates Twilio webhook behavior
+      const res = await fetch(`${API}/analyze/message`, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ text: text.trim() })
+      });
+      const result = await res.json();
+      const formatted = formatAnalysisAsWhatsApp(result);
+
+      setMessages(prev=>[
+        ...prev.filter(m=>m.from!=="typing"),
+        {
+          from:"bot",
+          text: formatted,
+          verdict: result.verdict,
+          confidence: result.ensemble_confidence,
+          isDA: result.behavioral?.digital_arrest?.is_digital_arrest,
+          time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+        }
+      ]);
+    } catch(e) {
+      setMessages(prev=>[
+        ...prev.filter(m=>m.from!=="typing"),
+        { from:"bot", text:"⚠️ Spectus temporarily unavailable. Backend may be starting up — please try again in 30 seconds.", time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}) }
+      ]);
+    }
+    setLoading(false);
+  }
+
+  const verdictBg = (v) => v==="SCAM"?"rgba(255,56,96,.15)":v==="SUSPICIOUS"?"rgba(255,184,0,.15)":"rgba(0,255,136,.15)";
+  const verdictBorder = (v) => v==="SCAM"?"rgba(255,56,96,.3)":v==="SUSPICIOUS"?"rgba(255,184,0,.3)":"rgba(0,255,136,.3)";
+
+  return (
+    <div>
+      {/* Info card */}
+      <div style={{background:"rgba(0,180,255,.06)",border:"1px solid rgba(0,180,255,.2)",borderRadius:10,padding:"13px 16px",marginBottom:16}}>
+        <div style={{fontFamily:"var(--mono)",fontSize:10,fontWeight:700,color:"var(--accent4)",marginBottom:5}}>
+          📱 WHATSAPP BOT SIMULATOR
+        </div>
+        <div style={{fontSize:12,color:"var(--muted)",lineHeight:1.5,marginBottom:8}}>
+          This simulates Spectus's WhatsApp bot powered by Twilio. In production, users message <strong style={{color:"var(--text)"}}>+1 (415) XXX-XXXX</strong> and get instant analysis. The backend processes identical JSON payloads from both this simulator and real WhatsApp.
+        </div>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 9px",background:"rgba(0,255,136,.1)",border:"1px solid rgba(0,255,136,.2)",borderRadius:100,color:"var(--safe)"}}>✓ Same backend as web app</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 9px",background:"rgba(0,255,136,.1)",border:"1px solid rgba(0,255,136,.2)",borderRadius:100,color:"var(--safe)"}}>✓ Twilio webhook compatible</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 9px",background:"rgba(0,255,136,.1)",border:"1px solid rgba(0,255,136,.2)",borderRadius:100,color:"var(--safe)"}}>✓ Zero friction for judges</div>
+        </div>
+      </div>
+
+      {/* WhatsApp UI */}
+      <div style={{border:"1px solid var(--border)",borderRadius:12,overflow:"hidden",maxWidth:480,margin:"0 auto"}}>
+        {/* Header */}
+        <div style={{background:"#128C7E",padding:"12px 16px",display:"flex",alignItems:"center",gap:10}}>
+          <div style={{width:36,height:36,borderRadius:"50%",background:"rgba(255,255,255,.2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🛡</div>
+          <div>
+            <div style={{color:"#fff",fontWeight:700,fontSize:14}}>Spectus Bot</div>
+            <div style={{color:"rgba(255,255,255,.7)",fontSize:11}}>
+              {loading?"typing...":"online"}
+            </div>
+          </div>
+          <div style={{marginLeft:"auto",fontFamily:"var(--mono)",fontSize:9,color:"rgba(255,255,255,.6)",padding:"2px 7px",background:"rgba(0,0,0,.2)",borderRadius:4}}>SIMULATOR</div>
+        </div>
+
+        {/* Messages */}
+        <div style={{background:"#ECE5DD",padding:12,minHeight:380,maxHeight:480,overflowY:"auto",display:"flex",flexDirection:"column",gap:8}}>
+          {messages.map((msg,i)=>{
+            if (msg.from==="typing") return (
+              <div key={i} style={{display:"flex",justifyContent:"flex-start"}}>
+                <div style={{background:"#fff",borderRadius:"0 10px 10px 10px",padding:"8px 12px",maxWidth:"70%",boxShadow:"0 1px 2px rgba(0,0,0,.1)"}}>
+                  <div style={{display:"flex",gap:4,alignItems:"center"}}>
+                    {[0,1,2].map(j=>(
+                      <div key={j} style={{width:7,height:7,borderRadius:"50%",background:"#999",animation:`pulse ${0.6+j*0.2}s ease infinite`}}/>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+
+            if (msg.from==="system") return (
+              <div key={i} style={{textAlign:"center"}}>
+                <span style={{background:"rgba(0,0,0,.1)",borderRadius:100,padding:"3px 10px",fontSize:10,color:"#555"}}>{msg.text}</span>
+              </div>
+            );
+
+            const isUser = msg.from==="user";
+            return (
+              <div key={i} style={{display:"flex",justifyContent:isUser?"flex-end":"flex-start"}}>
+                <div style={{
+                  background: isUser?"#DCF8C6":"#fff",
+                  borderRadius: isUser?"10px 0 10px 10px":"0 10px 10px 10px",
+                  padding:"8px 12px",
+                  maxWidth:"80%",
+                  boxShadow:"0 1px 2px rgba(0,0,0,.1)",
+                  border: msg.verdict ? `1px solid ${verdictBorder(msg.verdict)}` : "none",
+                  backgroundColor: msg.verdict ? verdictBg(msg.verdict) : (isUser?"#DCF8C6":"#fff"),
+                }}>
+                  {msg.isDA && (
+                    <div style={{background:"rgba(255,0,64,.15)",border:"1px solid rgba(255,0,64,.3)",borderRadius:6,padding:"5px 8px",marginBottom:7,fontSize:10,fontWeight:700,color:"#FF0040"}}>
+                      🚨 DIGITAL ARREST SCAM — CRITICAL ALERT
+                    </div>
+                  )}
+                  <div style={{fontSize:12,color:"#333",lineHeight:1.55,whiteSpace:"pre-wrap",fontFamily:isUser?"inherit":"monospace"}}>
+                    {msg.text}
+                  </div>
+                  <div style={{fontSize:10,color:"#999",textAlign:"right",marginTop:4}}>{msg.time} {isUser?"✓✓":""}</div>
+                </div>
+              </div>
+            );
+          })}
+          <div ref={messagesEndRef}/>
+        </div>
+
+        {/* Quick examples */}
+        <div style={{background:"#f0f0f0",padding:"8px 12px",borderTop:"1px solid #ddd"}}>
+          <div style={{fontSize:10,color:"#888",marginBottom:6,fontFamily:"var(--mono)"}}>QUICK TEST — click to send:</div>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {EXAMPLE_SCAMS.map((ex,i)=>(
+              <button key={i} onClick={()=>sendMessage(ex)} disabled={loading}
+                style={{fontSize:10,padding:"4px 9px",background:"#128C7E",color:"#fff",border:"none",borderRadius:100,cursor:"pointer",opacity:loading?.5:1}}>
+                Example {i+1}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Input */}
+        <div style={{background:"#f0f0f0",padding:"8px 12px",display:"flex",gap:8,alignItems:"center",borderTop:"1px solid #ddd"}}>
+          <input
+            style={{flex:1,border:"none",borderRadius:20,padding:"9px 14px",fontSize:13,outline:"none",background:"#fff"}}
+            value={input}
+            onChange={e=>setInput(e.target.value)}
+            onKeyDown={e=>e.key==="Enter"&&sendMessage(input)}
+            placeholder="Type a suspicious message..."
+            disabled={loading}
+          />
+          <button
+            onClick={()=>sendMessage(input)}
+            disabled={loading||!input.trim()}
+            style={{width:38,height:38,borderRadius:"50%",background:"#128C7E",border:"none",cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center",opacity:loading||!input.trim()?.5:1}}>
+            ➤
+          </button>
+        </div>
+      </div>
+
+      {/* Technical note */}
+      <div style={{marginTop:16,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10,padding:"13px 16px"}}>
+        <div className="ctitle">Production Architecture</div>
+        <div style={{fontFamily:"var(--mono)",fontSize:10,color:"var(--muted)",lineHeight:1.8}}>
+          <div>HACKATHON DEMO &nbsp;&nbsp; React Simulator → FastAPI → Analysis Pipeline</div>
+          <div style={{color:"var(--border)"}}>─────────────────────────────────────────</div>
+          <div>PRODUCTION &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; WhatsApp → Twilio Webhook → FastAPI → Response</div>
+          <div style={{color:"var(--border)"}}>─────────────────────────────────────────</div>
+          <div>AT SCALE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Meta Business API → AWS ECS → Auto-scaling</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NexusCorrelator() {
+  const [message, setMessage] = useState("");
+  const [url, setUrl] = useState("");
+  const [upi, setUpi] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  async function correlate() {
+    if (!message.trim() && !url.trim() && !upi.trim()) return;
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const res = await fetch(`${API}/nexus/correlate`, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ message: message||null, url: url||null, upi_description: upi||null })
+      });
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      setResult(await res.json());
+    } catch(e) { setError(e.message); }
+    setLoading(false);
+  }
+
+  const nexus = result?.nexus;
+  const vc = nexus?.severity==="CRITICAL"?"var(--scam)":nexus?.severity==="HIGH"?"var(--sus)":"var(--safe)";
+
+  return (
+    <div>
+      <div className="card">
+        <div className="ctitle">Cross-Channel Incident Inputs</div>
+        <div style={{fontSize:12,color:"var(--muted)",marginBottom:14,lineHeight:1.5}}>
+          Provide 2 or more inputs from the same incident. Spectus detects if they form a coordinated multi-channel scam operation and boosts confidence accordingly.
+        </div>
+
+        <div style={{marginBottom:10}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",letterSpacing:".1em",marginBottom:5}}>💬 SUSPICIOUS MESSAGE (optional)</div>
+          <textarea className="textarea" style={{minHeight:70}} value={message} onChange={e=>setMessage(e.target.value)}
+            placeholder="Paste suspicious WhatsApp/SMS message..."/>
+        </div>
+        <div style={{marginBottom:10}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",letterSpacing:".1em",marginBottom:5}}>🔗 SUSPICIOUS URL (optional)</div>
+          <input className="input" value={url} onChange={e=>setUrl(e.target.value)} placeholder="e.g. cbi-verify-case.in/login"/>
+        </div>
+        <div style={{marginBottom:10}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)",letterSpacing:".1em",marginBottom:5}}>💸 UPI PAYMENT DESCRIPTION (optional)</div>
+          <input className="input" value={upi} onChange={e=>setUpi(e.target.value)} placeholder="e.g. Officer asked me to transfer Rs 50,000 to clear my name"/>
+        </div>
+
+        <div style={{background:"rgba(0,180,255,.06)",border:"1px solid rgba(0,180,255,.15)",borderRadius:7,padding:"8px 12px",marginBottom:12,fontSize:11,color:"var(--accent4)"}}>
+          💡 Example: Paste a Digital Arrest message + the URL they sent + describe the payment demand. Nexus detects the full operation.
+        </div>
+
+        <div className="row">
+          <button className="btn btn-p" onClick={correlate} disabled={loading||(!message.trim()&&!url.trim()&&!upi.trim())}>
+            {loading?"⏳ Correlating...":"🕸 Run Nexus Correlation"}
+          </button>
+          {result&&<button className="btn btn-g" onClick={()=>{setResult(null);setMessage("");setUrl("");setUpi("");}}>Clear</button>}
+        </div>
+      </div>
+
+      {error&&<div className="card" style={{borderColor:"rgba(255,56,96,.3)"}}>
+        <span style={{color:"var(--scam)",fontFamily:"var(--mono)",fontSize:12}}>⛔ {error}</span>
+      </div>}
+
+      {loading&&<div className="card"><Sk h={70} mb={14} r={10}/><Sk h={200} mb={12}/><Sk h={150}/></div>}
+
+      {result&&!loading&&nexus&&(
+        <>
+          {nexus.cross_channel_detected ? (
+            <div style={{background:"rgba(255,0,64,.08)",border:"2px solid rgba(255,0,64,.4)",borderRadius:12,padding:"16px 20px",marginBottom:16,animation:"si .3s ease"}}>
+              <div style={{fontFamily:"var(--mono)",fontSize:12,fontWeight:700,color:"#FF0040",marginBottom:6,display:"flex",alignItems:"center",gap:8}}>
+                🕸 CROSS-CHANNEL SCAM OPERATION DETECTED
+              </div>
+              <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>{nexus.pattern_detected}</div>
+              <div style={{fontSize:12,color:"var(--muted)",marginBottom:10}}>{nexus.pattern_description}</div>
+              <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:8}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:11}}>
+                  Unified Confidence: <strong style={{color:vc}}>{nexus.unified_confidence_pct}%</strong>
+                </div>
+                <div style={{fontFamily:"var(--mono)",fontSize:11}}>
+                  Severity: <strong style={{color:vc}}>{nexus.severity}</strong>
+                </div>
+                {nexus.confidence_boost>0&&(
+                  <div style={{fontFamily:"var(--mono)",fontSize:11,color:"var(--sus)"}}>
+                    ↑ +{Math.round(nexus.confidence_boost*100)}% from cross-channel correlation
+                  </div>
+                )}
+              </div>
+              <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)"}}>Source: {nexus.source}</div>
+            </div>
+          ) : (
+            <div className="card" style={{borderColor:"rgba(0,255,136,.2)"}}>
+              <div style={{fontFamily:"var(--mono)",fontSize:11,color:"var(--muted)"}}>{nexus.message || "Provide at least 2 channel inputs for cross-channel correlation."}</div>
+            </div>
+          )}
+
+          {/* Individual scores */}
+          {nexus.individual_scores&&(
+            <div className="card">
+              <div className="ctitle">Individual Channel Scores</div>
+              <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+                {nexus.individual_scores.message!==null&&nexus.individual_scores.message!==undefined&&(
+                  <div style={{flex:1,minWidth:120,background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:8,padding:"12px",textAlign:"center"}}>
+                    <div style={{fontSize:22}}>💬</div>
+                    <div style={{fontFamily:"var(--mono)",fontSize:20,fontWeight:700,color:"var(--scam)"}}>{nexus.individual_scores.message}%</div>
+                    <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)"}}>MESSAGE</div>
+                  </div>
+                )}
+                {nexus.individual_scores.url!==null&&nexus.individual_scores.url!==undefined&&(
+                  <div style={{flex:1,minWidth:120,background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:8,padding:"12px",textAlign:"center"}}>
+                    <div style={{fontSize:22}}>🔗</div>
+                    <div style={{fontFamily:"var(--mono)",fontSize:20,fontWeight:700,color:"var(--sus)"}}>{nexus.individual_scores.url}/100</div>
+                    <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)"}}>URL RISK</div>
+                  </div>
+                )}
+                {nexus.individual_scores.upi!==null&&nexus.individual_scores.upi!==undefined&&(
+                  <div style={{flex:1,minWidth:120,background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:8,padding:"12px",textAlign:"center"}}>
+                    <div style={{fontSize:22}}>💸</div>
+                    <div style={{fontFamily:"var(--mono)",fontSize:20,fontWeight:700,color:"var(--scam)"}}>{nexus.individual_scores.upi}%</div>
+                    <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--muted)"}}>UPI FRAUD</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Threat timeline */}
+          {nexus.threat_timeline?.length>0&&(
+            <div className="card">
+              <div className="ctitle">Unified Threat Timeline</div>
+              {nexus.threat_timeline.map((t,i)=>(
+                <div key={i}>
+                  <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+                    <div style={{display:"flex",flexDirection:"column",alignItems:"center",flexShrink:0}}>
+                      <div style={{width:32,height:32,borderRadius:8,background:"rgba(255,56,96,.1)",border:"1px solid rgba(255,56,96,.25)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>{t.icon}</div>
+                      {i<nexus.threat_timeline.length-1&&<div style={{width:1,height:14,background:"rgba(255,56,96,.2)",marginTop:3}}/>}
+                    </div>
+                    <div style={{flex:1,paddingBottom:i<nexus.threat_timeline.length-1?8:0}}>
+                      <div style={{fontFamily:"var(--mono)",fontSize:9,color:"var(--sus)",letterSpacing:".1em",marginBottom:2}}>{t.channel}</div>
+                      <div style={{fontSize:12,fontWeight:700,marginBottom:2}}>{t.event}</div>
+                      <div style={{fontSize:11,color:"var(--muted)"}}>{t.detail}</div>
+                    </div>
+                    <span style={{fontFamily:"var(--mono)",fontSize:9,padding:"2px 7px",borderRadius:100,background:t.risk==="CRITICAL"?"rgba(255,0,64,.15)":t.risk==="HIGH"?"rgba(255,56,96,.12)":"rgba(255,184,0,.12)",color:t.risk==="CRITICAL"?"#FF0040":t.risk==="HIGH"?"var(--scam)":"var(--sus)",flexShrink:0}}>{t.risk}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {result.case_investigation&&<CaseInvestigator data={result.case_investigation}/>}
+          {result.simulation&&<ScamSimulator simulation={result.simulation}/>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  const [tab,setTab]=useState("message");
+  const tabs=[
+    {id:"message",label:"💬 Message"},
+    {id:"whatsapp",label:"📱 WhatsApp"},
+    {id:"nexus",label:"🕸 Nexus"},
+    {id:"url",label:"🔗 URL"},
+    {id:"upi",label:"💸 UPI"},
+    {id:"audio",label:"🎤 Audio"},
+    {id:"playbooks",label:"📖 Playbooks"},
+    {id:"golden",label:"🚨 Emergency"},
+    {id:"community",label:"🌐 Community"},
+  ];
+  return (
+    <>
+      <nav className="nav">
+        <div className="logo"><div className="logo-box">🛡</div>SPECTUS</div>
+        <div className="nav-tabs">
+          {tabs.map(t=><button key={t.id} className={`tab ${tab===t.id?"active":""}`} onClick={()=>setTab(t.id)}>{t.label}</button>)}
+        </div>
+      </nav>
+      {tab==="message"&&(
+        <div className="hero">
+          <div className="badge"><span className="dot"></span> LIVE AI DETECTION</div>
+          <h1>Is this a <span>scam?</span></h1>
+          <p>Paste any suspicious message, link, or describe a payment request. Our 3-layer AI ensemble gives you an instant verdict.</p>
+        </div>
+      )}
+      {tab==="whatsapp"&&(
+        <div className="hero">
+          <div className="badge"><span className="dot"></span> WHATSAPP BOT SIMULATOR</div>
+          <h1>Test on <span>WhatsApp</span></h1>
+          <p>Simulate Spectus's WhatsApp bot. Same backend, same analysis — zero friction for judges and victims.</p>
+        </div>
+      )}
+      {tab==="nexus"&&(
+        <div className="hero">
+          <div className="badge"><span className="dot"></span> CROSS-CHANNEL CORRELATION</div>
+          <h1>Nexus <span>Engine</span></h1>
+          <p>Submit message + URL + UPI together for unified threat assessment. Detects coordinated multi-channel scam operations.</p>
+        </div>
+      )}
+      <div className="main">
+        <div style={{display:"flex",gap:4,marginBottom:16,overflowX:"auto",paddingBottom:3}}>
+          {tabs.map(t=><button key={t.id} className={`tab ${tab===t.id?"active":""}`} onClick={()=>setTab(t.id)} style={{whiteSpace:"nowrap"}}>{t.label}</button>)}
+        </div>
+        {tab==="message"   &&<MessageAnalyzer/>}
+        {tab==="whatsapp"  &&<WhatsAppSimulator/>}
+        {tab==="nexus"     &&<NexusCorrelator/>}
+        {tab==="url"       &&<URLChecker/>}
+        {tab==="upi"       &&<UPIChecker/>}
+        {tab==="audio"     &&<AudioChecker/>}
+        {tab==="playbooks" &&<ScamPlaybooks/>}
+        {tab==="golden"    &&<GoldenHour/>}
+        {tab==="community" &&<CommunityFeed/>}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
