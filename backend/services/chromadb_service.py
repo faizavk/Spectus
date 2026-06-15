@@ -1,11 +1,25 @@
 import chromadb
-from chromadb.utils import embedding_functions
 from config import settings
 import os
 import json
 
 _client = None
 _collection = None
+_ef = None  # lazy-loaded embedding function
+
+
+def _get_embedding_function():
+    """Load SentenceTransformer embedding function once, on first use."""
+    global _ef
+    if _ef is None:
+        from chromadb.utils import embedding_functions
+        print("⏳ Loading SentenceTransformer model (first request)...")
+        _ef = embedding_functions.SentenceTransformerEmbeddingFunction(
+            model_name="all-MiniLM-L6-v2"
+        )
+        print("✅ SentenceTransformer model loaded.")
+    return _ef
+
 
 def _load_real_corpus():
     """Load real scam variants from scam_families.json corpus."""
@@ -30,6 +44,7 @@ def _load_real_corpus():
         print(f"Corpus load error: {e}")
         return []
 
+
 # Fallback seed scams if corpus not available
 SEED_SCAMS = [
     {"text": "Congratulations! You've won a lottery. Send your bank details to claim prize money immediately.", "category": "lottery_scam", "id": "seed_0"},
@@ -52,55 +67,67 @@ SEED_SCAMS = [
     {"text": "You are under digital arrest. Do not tell anyone. Cooperate with CBI officer on video call now.", "category": "digital_arrest_scam", "id": "seed_17"},
 ]
 
+
 def init_chromadb():
-    global _client, _collection
+    """
+    Initialize only the ChromaDB persistent client at startup.
+    The SentenceTransformer embedding model is NOT loaded here —
+    it loads lazily on first actual request to save RAM on Render.
+    """
+    global _client
     os.makedirs(settings.chroma_persist_dir, exist_ok=True)
     _client = chromadb.PersistentClient(path=settings.chroma_persist_dir)
-    ef = embedding_functions.SentenceTransformerEmbeddingFunction(
-        model_name="all-MiniLM-L6-v2"
-    )
-    _collection = _client.get_or_create_collection(
-        name="scam_patterns",
-        embedding_function=ef,
-        metadata={"hnsw:space": "cosine"}
-    )
+    print("✅ ChromaDB client ready (embedding model loads on first request).")
 
-    if _collection.count() == 0:
-        # Try loading real corpus first
-        real_corpus = _load_real_corpus()
-        if real_corpus:
-            print(f"🌱 Seeding ChromaDB with {len(real_corpus)} real scam variants from corpus...")
-            _collection.add(
-                documents=[s["text"] for s in real_corpus],
-                metadatas=[{
-                    "category": s["category"],
-                    "source": s.get("source", "public advisory"),
-                    "year": str(s.get("year", 2024))
-                } for s in real_corpus],
-                ids=[s["id"] for s in real_corpus]
-            )
-            # Also add seed scams for coverage
-            _collection.add(
-                documents=[s["text"] for s in SEED_SCAMS],
-                metadatas=[{"category": s["category"], "source": "seed", "year": "2024"} for s in SEED_SCAMS],
-                ids=[s["id"] for s in SEED_SCAMS]
-            )
-            print(f"✅ ChromaDB seeded with {_collection.count()} total scam patterns ({len(real_corpus)} real + {len(SEED_SCAMS)} baseline)")
-        else:
-            print("🌱 Seeding ChromaDB with baseline scam patterns...")
-            _collection.add(
-                documents=[s["text"] for s in SEED_SCAMS],
-                metadatas=[{"category": s["category"], "source": "seed", "year": "2024"} for s in SEED_SCAMS],
-                ids=[s["id"] for s in SEED_SCAMS]
-            )
-            print(f"✅ Seeded {len(SEED_SCAMS)} baseline patterns")
+
+def _get_collection():
+    """
+    Get (or create) the scam_patterns collection with the embedding function.
+    Called lazily on first use — this is where the model actually loads.
+    Seeds the collection if it's empty.
+    """
+    global _collection
+    if _collection is None:
+        ef = _get_embedding_function()
+        _collection = _client.get_or_create_collection(
+            name="scam_patterns",
+            embedding_function=ef,
+            metadata={"hnsw:space": "cosine"}
+        )
+        if _collection.count() == 0:
+            _seed_collection()
+    return _collection
+
+
+def _seed_collection():
+    """Seed the collection with the real corpus + baseline scams."""
+    real_corpus = _load_real_corpus()
+    if real_corpus:
+        print(f"🌱 Seeding ChromaDB with {len(real_corpus)} real scam variants...")
+        _collection.add(
+            documents=[s["text"] for s in real_corpus],
+            metadatas=[{
+                "category": s["category"],
+                "source": s.get("source", "public advisory"),
+                "year": str(s.get("year", 2024))
+            } for s in real_corpus],
+            ids=[s["id"] for s in real_corpus]
+        )
+    print(f"🌱 Seeding {len(SEED_SCAMS)} baseline patterns...")
+    _collection.add(
+        documents=[s["text"] for s in SEED_SCAMS],
+        metadatas=[{"category": s["category"], "source": "seed", "year": "2024"} for s in SEED_SCAMS],
+        ids=[s["id"] for s in SEED_SCAMS]
+    )
+    total = _collection.count()
+    print(f"✅ ChromaDB seeded: {total} total patterns.")
+
 
 def search_similar_scams(text: str, n_results: int = 3):
-    if _collection is None:
-        return []
-    results = _collection.query(
+    col = _get_collection()
+    results = col.query(
         query_texts=[text],
-        n_results=min(n_results, _collection.count())
+        n_results=min(n_results, col.count())
     )
     matches = []
     if results and results["documents"]:
@@ -113,11 +140,11 @@ def search_similar_scams(text: str, n_results: int = 3):
             })
     return matches
 
+
 def add_confirmed_scam(text: str, category: str, scam_id: str):
-    if _collection is None:
-        return
     try:
-        _collection.add(
+        col = _get_collection()
+        col.add(
             documents=[text],
             metadatas=[{"category": category, "source": "user_report", "year": "2025"}],
             ids=[scam_id]
@@ -125,11 +152,13 @@ def add_confirmed_scam(text: str, category: str, scam_id: str):
     except Exception as e:
         print(f"ChromaDB add error: {e}")
 
+
 def get_similarity_score(text: str) -> float:
     matches = search_similar_scams(text, n_results=1)
     if not matches:
         return 0.0
     return round(max(0.0, 1.0 - matches[0]["distance"]), 3)
+
 
 def get_closest_scam(text: str) -> dict:
     matches = search_similar_scams(text, n_results=1)
@@ -137,11 +166,14 @@ def get_closest_scam(text: str) -> dict:
         return {}
     return matches[0]
 
+
 def get_corpus_stats() -> dict:
-    if _collection is None:
+    try:
+        col = _get_collection()
+        return {
+            "total": col.count(),
+            "real_variants": len(_load_real_corpus()),
+            "families": len(set(s["category"] for s in SEED_SCAMS))
+        }
+    except Exception:
         return {"total": 0}
-    return {
-        "total": _collection.count(),
-        "real_variants": len(_load_real_corpus()),
-        "families": len(set(s["category"] for s in SEED_SCAMS))
-    }

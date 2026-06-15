@@ -46,13 +46,13 @@ F --> G[Threat Intelligence Report]
 
 #### 1️⃣ Machine Learning Classifier
 
-A supervised Random Forest model trained on linguistic risk boundaries and scam communication patterns.
+A supervised model trained on linguistic risk boundaries and scam communication patterns.
 
 **Technology:**
 
 - Scikit-learn
 - TF-IDF Vectorization
-- Random Forest Classification
+- Logistic Regression
 
 ---
 
@@ -212,7 +212,8 @@ Spectus/
 │   │   ├── upi.py
 │   │   ├── community.py
 │   │   ├── audio.py
-│   │   └── mutation.py
+│   │   ├── mutation.py
+│   │   └── nexus.py
 │   │
 │   └── services/
 │       ├── database.py
@@ -222,9 +223,6 @@ Spectus/
 │       ├── groq_service.py
 │       ├── url_service.py
 │       └── advanced_analysis.py
-│
-├── docs/
-│   └── SETUP.md
 │
 └── frontend/
     └── index.html
@@ -248,7 +246,7 @@ Spectus/
 
 | Component | Technology |
 |------------|------------|
-| ML Models | Scikit-learn |
+| ML Models | Scikit-learn (TF-IDF + Logistic Regression) |
 | Embeddings | Sentence Transformers |
 | Vector DB | ChromaDB |
 | LLM Engine | Llama 3.1 |
@@ -270,8 +268,8 @@ Spectus/
 | Component | Technology |
 |------------|------------|
 | UI Layer | HTML5 |
-| Styling | Tailwind CSS |
-| Visualization | Recharts |
+| Styling | Custom CSS |
+| Visualization | Pure SVG (no external chart library) |
 | Logic | Vanilla JavaScript |
 | PDF Export | jsPDF |
 
@@ -305,7 +303,9 @@ Emergency Response Recommendations
 
 ### Backend Deployment (Render)
 
-The backend is deployed as a containerized microservice on Render.
+The backend is deployed as a web service on Render.
+
+**Live URL:** https://spectus-t3r5.onrender.com
 
 #### Start Command
 
@@ -315,17 +315,19 @@ uvicorn main:app --host 0.0.0.0 --port 10000
 
 #### Infrastructure Features
 
-- Auto-healing initialization
+- Lazy model initialization (SentenceTransformer loads on first request, not at boot)
+- CPU-optimized PyTorch for low memory footprint
 - Environment variable masking
-- Containerized execution
-- Persistent model restoration
+- Persistent ChromaDB scam pattern storage
 - Automated dependency installation
 
 ---
 
 ### Frontend Deployment (Vercel)
 
-The frontend is optimized for global edge delivery using Vercel.
+The frontend is deployed for global edge delivery using Vercel.
+
+**Live URL:** https://spectus-cyberforensics.vercel.app
 
 #### Features
 
@@ -342,11 +344,11 @@ The frontend is optimized for global edge delivery using Vercel.
 ### Current Model
 
 ```text
-Frontend
+Frontend (Vercel)
    ↓
 Direct API Communication
    ↓
-FastAPI Backend
+FastAPI Backend (Render)
 ```
 
 ### Enterprise Upgrade Path
